@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isotope Autoclave – 2D Half-Life Simulation</title>
+  <!-- Connect external stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- ====================================================================
+         1. GAME HEADER (Title & Quick Controls)
+         ==================================================================== -->
+    <header class="game-header">
+      <div class="title-group">
+        <span class="project-badge">G0790</span>
+        <div>
+          <h1 class="game-title">Isotope Autoclave</h1>
+          <p id="levelSubtitle" class="game-subtitle">2D Half-Life &amp; Sterilization Simulation</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="header-btn" type="button" title="Toggle Sound Effects">
+          SFX: ON
+        </button>
+        <button id="pauseBtn" class="header-btn" type="button" title="Pause or Resume (P)">
+          PAUSE
+        </button>
+        <button id="restartBtn" class="header-btn btn-restart" type="button" title="Restart Current Level">
+          RESTART
+        </button>
+        <button id="menuTopBtn" class="header-btn" type="button" title="Return to Main Menu">
+          MENU
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         2. MAIN WORKSPACE (Game Canvas + Game Information Panel)
+         ==================================================================== -->
+    <main class="workspace-grid">
+      <!-- Left / Center: Game Canvas & Menu/Modal Overlays -->
+      <section class="canvas-stage" aria-label="Game Simulation Stage">
+        <canvas id="gameCanvas" width="840" height="480" aria-label="Isotope Autoclave Game Canvas"></canvas>
+
+        <!-- MAIN MENU OVERLAY -->
+        <div id="startOverlay" class="overlay-card" role="dialog" aria-labelledby="menuTitle">
+          <p class="overlay-kicker">2D LAB SIMULATION // EASY DIFFICULTY</p>
+          <h2 id="menuTitle">ISOTOPE AUTOCLAVE</h2>
+          <p class="overlay-desc">
+            Manage radioactive half-life heat, steam pressure, and sealed instrument trays
+            inside an experimental sterilization chamber.
+          </p>
+
+          <!-- Level Selection -->
+          <div class="level-select-group" role="group" aria-label="Level Selection">
+            <p class="section-label">SELECT LEVEL</p>
+            <div class="level-cards">
+              <button id="selectLevel1Btn" class="level-card selected" type="button" data-level="1">
+                <strong>Level 1: Basic Autoclave Alignment</strong>
+                <span>1 Sealed Tray &bull; 60s &bull; Guided 5-Step Cycle</span>
+              </button>
+              <button id="selectLevel2Btn" class="level-card" type="button" data-level="2">
+                <strong>Level 2: Advanced Autoclave Challenge</strong>
+                <span>4 Trays &bull; 90s &bull; Dual Alignment &bull; Dynamic Load</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Menu Buttons -->
+          <div class="menu-buttons">
+            <button id="startGameBtn" class="primary-btn" type="button">START GAME</button>
+            <button id="instructionsBtn" class="secondary-btn" type="button">INSTRUCTIONS</button>
+          </div>
+
+          <div class="best-score-badge">
+            Best Record: <span id="bestScoreStart">0</span>
+          </div>
+        </div>
+
+        <!-- INSTRUCTIONS OVERLAY -->
+        <div id="instructionsOverlay" class="overlay-card hidden" role="dialog" aria-labelledby="instructionsTitle">
+          <p class="overlay-kicker">OPERATOR MANUAL</p>
+          <h2 id="instructionsTitle">HOW TO PLAY</h2>
+
+          <div class="instructions-body">
+            <p><strong>Step 1 &ndash; Load, Align &amp; Seal:</strong> Click a Tray Bay (or press <code>Space</code>) to load. In Level 2, click again to <strong>align</strong> the tray into its brackets, then click to <strong>seal</strong> it.</p>
+            <p><strong>Step 2 &ndash; Adjust Temp &amp; Pressure:</strong> Use <code>W</code>/<code>S</code> (Temp) and <code>E</code>/<code>Q</code> (Pressure) until both meters show <strong>TARGET SAFE</strong> (<code>121&ndash;135&deg;C</code>, <code>160&ndash;230 kPa</code>).</p>
+            <p><strong>Step 3 &ndash; Start Cycle &amp; Maintain:</strong> Click <strong>START CYCLE</strong> (or press <code>C</code>) and counter pressure surges or thermal drift until <code>100% STERILE</code>, then unload!</p>
+            <p><strong>Educational Note:</strong> Real autoclaves sterilize with <strong>pressurized steam heat</strong>, not radioactivity. The half-life core (<code>R</code> to reset) is an educational decay simulation.</p>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="closeInstructionsBtn" class="primary-btn" type="button">BACK TO MENU</button>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="pauseOverlay" class="overlay-card hidden" role="dialog" aria-labelledby="pauseTitle">
+          <p class="overlay-kicker">SIMULATION PAUSED</p>
+          <h2 id="pauseTitle">CHAMBER IN STASIS</h2>
+          <p class="overlay-desc">Thermal physics, isotope decay, and countdown timer are paused.</p>
+          <div class="overlay-actions">
+            <button id="resumeBtn" class="primary-btn" type="button">RESUME</button>
+            <button id="menuBtnPause" class="secondary-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+
+        <!-- VICTORY / LEVEL COMPLETE OVERLAY -->
+        <div id="levelCompleteOverlay" class="overlay-card victory-card hidden" role="dialog" aria-labelledby="completeTitle">
+          <p id="completeKicker" class="overlay-kicker victory-text">CYCLE VICTORY</p>
+          <h2 id="completeTitle">LEVEL 1 STERILIZED</h2>
+          <p id="completeDesc" class="overlay-desc">
+            All sealed trays met clinical sterility standards.
+          </p>
+
+          <ul class="win-checklist" aria-label="Win Conditions Verified">
+            <li>&#10004; Tray Preparation: <strong>Aligned &amp; Sealed</strong></li>
+            <li>&#10004; Sterilization Cycle: <strong>100% Complete</strong></li>
+            <li>&#10004; Operating Safety: <strong id="winSafetyStatus">Safe Throughout</strong></li>
+          </ul>
+
+          <div class="summary-grid">
+            <div>
+              <span class="summary-label">TOTAL SCORE</span>
+              <strong id="completeScore">0</strong>
+            </div>
+            <div>
+              <span class="summary-label">BONUS</span>
+              <strong id="completeTimeBonus">+0</strong>
+            </div>
+            <div>
+              <span class="summary-label">BEST SCORE</span>
+              <strong id="completeBest">0</strong>
+            </div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="nextLevelBtn" class="primary-btn" type="button">START LEVEL 2</button>
+            <button id="replaySameLevelBtn" class="secondary-btn" type="button">TRY AGAIN</button>
+            <button id="replayLevelBtn" class="secondary-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+
+        <!-- FAILURE / SAFETY SHUTDOWN OVERLAY -->
+        <div id="gameOverOverlay" class="overlay-card failure-card hidden" role="dialog" aria-labelledby="failTitle">
+          <p class="overlay-kicker danger-text">CYCLE FAILED</p>
+          <span id="failReasonBadge" class="fail-reason-badge">UNSAFE PRESSURE</span>
+          <h2 id="failTitle">SAFETY SHUTDOWN</h2>
+          <p id="failDesc" class="overlay-desc">
+            Pressure exceeded safe limits. Click Try Again to restart the level!
+          </p>
+
+          <div class="summary-grid">
+            <div>
+              <span class="summary-label">TRAYS DONE</span>
+              <strong id="failTrays">0 / 3</strong>
+            </div>
+            <div>
+              <span class="summary-label">SCORE</span>
+              <strong id="failScore">0</strong>
+            </div>
+            <div>
+              <span class="summary-label">BEST SCORE</span>
+              <strong id="failBest">0</strong>
+            </div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="retryLevelBtn" class="primary-btn" type="button">TRY AGAIN</button>
+            <button id="menuBtnFail" class="secondary-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Game Information Panel -->
+      <aside class="info-panel" aria-label="Game Information Panel">
+        <h2 class="panel-heading">GAME INFORMATION</h2>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <span class="info-label">LEVEL</span>
+            <span id="levelValue" class="info-value">1 / 2</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">TRAYS</span>
+            <span id="traysValue" class="info-value">0 / 3</span>
+          </div>
+          <div id="timerCard" class="info-card">
+            <span class="info-label">TIMER</span>
+            <span id="timerValue" class="info-value">01:00</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">SCORE</span>
+            <span id="scoreValue" class="info-value">0</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">COMBO</span>
+            <span id="comboValue" class="info-value">x1</span>
+          </div>
+          <div class="info-card">
+            <span class="info-label">BEST SCORE</span>
+            <span id="bestScorePanel" class="info-value best-gold">0</span>
+          </div>
+        </div>
+
+        <!-- Temperature Meter & Safe Range Indicator -->
+        <div class="meter-widget temp-meter-widget" aria-label="Temperature Meter">
+          <div class="meter-header">
+            <span class="info-label">TEMPERATURE METER</span>
+            <span id="tempStateBadge" class="state-badge state-low">LOW (HEATING)</span>
+          </div>
+          <div class="meter-digital-row">
+            <strong id="panelTempReadout" class="digital-readout">108.0 &deg;C</strong>
+            <span class="range-caption">Target: 128&deg;C (121&ndash;135)</span>
+          </div>
+          <div class="range-track" role="progressbar" aria-valuemin="20" aria-valuemax="160" aria-valuenow="108">
+            <div class="temp-safe-zone" title="Safe Temperature Range: 121–135 °C"></div>
+            <div class="temp-overheat-zone" title="Overheating Danger: 145+ °C"></div>
+            <div id="tempRangeFill" class="range-fill"></div>
+            <div id="tempMarker" class="range-marker"></div>
+          </div>
+          <div class="scale-labels">
+            <span>20&deg;C</span>
+            <span class="safe-label">121&ndash;135 SAFE</span>
+            <span class="danger-label">145+</span>
+          </div>
+          <div id="overheatBanner" class="overheat-banner hidden" role="alert">
+            OVERHEATING WARNING! COOL CHAMBER NOW
+          </div>
+        </div>
+
+        <div class="meter-widget pressure-meter-widget" aria-label="Digital Pressure Meter">
+          <div class="meter-header">
+            <span class="info-label">DIGITAL PRESSURE METER</span>
+            <span id="pressureStateBadge" class="state-badge state-low">LOW (UNSAFE)</span>
+          </div>
+          <div class="meter-digital-row">
+            <strong id="panelPressureReadout" class="digital-readout">148 kPa</strong>
+            <span class="range-caption">Target: 160&ndash;230 kPa</span>
+          </div>
+          <div class="range-track" role="progressbar" aria-valuemin="100" aria-valuemax="300" aria-valuenow="148">
+            <div class="pressure-safe-zone" title="Target Pressure Range: 160–230 kPa"></div>
+            <div id="pressureRangeFill" class="range-fill"></div>
+            <div id="pressureMarker" class="range-marker"></div>
+          </div>
+          <div class="scale-labels">
+            <span>100</span>
+            <span class="safe-label">160&ndash;230 SAFE</span>
+            <span>300 kPa</span>
+          </div>
+        </div>
+
+        <div class="meter-widget decay-widget" aria-label="Half-Life Decay Simulation">
+          <div class="meter-header">
+            <span class="info-label">HALF-LIFE DECAY SIM</span>
+            <span id="halfLifeCountdown" class="state-badge state-decay">Next &frac12;: 24.0s</span>
+          </div>
+          <div class="meter-digital-row">
+            <strong id="panelParticlesReadout" class="digital-readout decay-readout">64 / 64</strong>
+            <span id="panelInitialReadout" class="range-caption">Initial N&#8320;: 64</span>
+          </div>
+          <div class="range-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="decayProgressFill" class="range-fill decay-fill"></div>
+          </div>
+          <div class="scale-labels">
+            <span id="decayProgressText">Decayed: 0%</span>
+            <span id="halfLivesElapsedText">0.00 t&frac12;</span>
+          </div>
+          <p class="sim-disclaimer">
+            Educational game simulation only: real autoclaves sterilize via steam heat &amp; pressure, not radiation.
+          </p>
+        </div>
+
+        <div id="objectiveBanner" class="objective-banner">
+          <span class="info-label">OBJECTIVE</span>
+          <strong id="objectiveText">Sterilize 1 sealed tray within 60s</strong>
+        </div>
+
+        <div class="coach-box">
+          <span class="coach-tag">OPERATOR GUIDE</span>
+          <p id="coachMessage">Select a level and press Start Game to begin.</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ====================================================================
+         3. INTERACTIVE OPERATOR CONTROL DECK (Mouse + Keyboard)
+         ==================================================================== -->
+    <section class="control-deck" aria-label="Autoclave Control Deck">
+      <button id="btnHeater" class="ctrl-btn ctrl-heat" type="button" title="Increase Chamber Temperature (W / Up Arrow)">
+        <span class="ctrl-title">INCREASE TEMP</span>
+        <span class="ctrl-key">+Heater &bull; Hold W / &uarr;</span>
+      </button>
+
+      <button id="btnCoolant" class="ctrl-btn ctrl-cool" type="button" title="Decrease Chamber Temperature (S / Down Arrow)">
+        <span class="ctrl-title">DECREASE TEMP</span>
+        <span class="ctrl-key">&minus;Coolant &bull; Hold S / &darr;</span>
+      </button>
+
+      <button id="btnSteam" class="ctrl-btn ctrl-steam" type="button" title="Increase Chamber Pressure (E / Right Arrow)">
+        <span class="ctrl-title">INCREASE PRESSURE</span>
+        <span class="ctrl-key">+Steam &bull; Hold E / &rarr;</span>
+      </button>
+
+      <button id="btnVent" class="ctrl-btn ctrl-vent" type="button" title="Decrease Chamber Pressure (Q / Left Arrow)">
+        <span class="ctrl-title">DECREASE PRESSURE</span>
+        <span class="ctrl-key">&minus;Vent &bull; Hold Q / &larr;</span>
+      </button>
+
+      <button id="btnRefuel" class="ctrl-btn ctrl-isotope" type="button">
+        <span class="ctrl-title">REFUEL ISOTOPE</span>
+        <span class="ctrl-key">Press R (<span id="pelletCountText">3</span> left)</span>
+      </button>
+
+      <button id="btnTrayAction" class="ctrl-btn ctrl-tray" type="button">
+        <span class="ctrl-title">LOAD / SEAL / UNLOAD</span>
+        <span class="ctrl-key">Space or Click Bay</span>
+      </button>
+
+      <button id="btnStartCycle" class="ctrl-btn ctrl-cycle" type="button" title="Start Sterilization Cycle (C)">
+        <span class="ctrl-title">START CYCLE</span>
+        <span class="ctrl-key">Press C</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- Connect JavaScript simulation engine -->
+  <script src="game.js"></script>
+</body>
+
+</html>
