@@ -2275,7 +2275,7 @@ function drawAutoclaveVessel() {
     max: OPTIMAL.tempMaxLimit,
     optMin: OPTIMAL.tempMin,
     optMax: OPTIMAL.tempMax,
-    dangerStart: 145,
+    dangerStart: OPTIMAL.tempOverheat,
     title: "TEMP",
     unitText: `${Math.round(state.temp)}°C`
   });
@@ -2308,9 +2308,24 @@ function drawAutoclaveVessel() {
   roundRect(ctx, ix, iy, iw, ih, 16);
   ctx.fillStyle = bgGrad;
   ctx.fill();
+  if (isWarn) {
+    const alertPulse = 0.14 + 0.14 * ((Math.sin(t * 9) + 1) / 2);
+    ctx.fillStyle = `rgba(255, 75, 99, ${alertPulse.toFixed(3)})`;
+    ctx.fill();
+  }
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = optimal && !state.doorManualOpen ? "#1ff2a4" : "#2f537a";
+  ctx.strokeStyle = isWarn ? "#ff4b63" : optimal && !state.doorManualOpen ? "#1ff2a4" : "#2f537a";
   ctx.stroke();
+
+  const hazardTimer = Math.max(state.unsafeTempTimer, state.unsafePressureTimer);
+  if (hazardTimer > 0) {
+    const hazardRatio = Math.min(1, hazardTimer / 3.5);
+    const barW = iw - 40;
+    ctx.fillStyle = "rgba(255, 75, 99, 0.28)";
+    ctx.fillRect(ix + 20, iy + ih - 8, barW, 4);
+    ctx.fillStyle = "#ff4b63";
+    ctx.fillRect(ix + 20, iy + ih - 8, barW * hazardRatio, 4);
+  }
 
   // Peripheral Pressure Bolts around Chamber Frame
   ctx.fillStyle = "#3c628a";
