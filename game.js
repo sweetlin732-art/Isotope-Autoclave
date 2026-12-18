@@ -788,11 +788,15 @@ canvas.addEventListener("pointermove", (event) => {
   mouse.hoveredBay = -1;
   mouse.hoveredDoor = false;
 
-  if (state.mode !== "playing") return;
+  if (state.mode !== "playing") {
+    canvas.style.cursor = "default";
+    return;
+  }
 
   const dh = hitboxes.doorHandle;
   if (dh && pos.x >= dh.x && pos.x <= dh.x + dh.w && pos.y >= dh.y && pos.y <= dh.y + dh.h) {
     mouse.hoveredDoor = true;
+    canvas.style.cursor = "pointer";
     return;
   }
 
@@ -802,11 +806,13 @@ canvas.addEventListener("pointermove", (event) => {
       break;
     }
   }
+  canvas.style.cursor = mouse.hoveredBay !== -1 ? "pointer" : "default";
 });
 
 canvas.addEventListener("pointerleave", () => {
   mouse.hoveredBay = -1;
   mouse.hoveredDoor = false;
+  canvas.style.cursor = "default";
 });
 
 // Direct mouse clicks on the 2D Canvas (Door Latch or Tray Bays)
@@ -3056,6 +3062,7 @@ function drawTrayBays() {
       max: OPTIMAL.tempMaxLimit,
       optMin: OPTIMAL.tempMin,
       optMax: OPTIMAL.tempMax,
+      dangerAt: OPTIMAL.tempOverheat,
       targetLabel: "Target: 121–135 °C",
       fillColor: state.temp > OPTIMAL.tempMax ? "#ff4d5a" : state.temp >= OPTIMAL.tempMin ? "#24e59c" : "#ff8e3c"
     });
@@ -3072,6 +3079,7 @@ function drawTrayBays() {
       max: OPTIMAL.pressureMaxLimit,
       optMin: OPTIMAL.pressureMin,
       optMax: OPTIMAL.pressureMax,
+      dangerAt: OPTIMAL.pressureWarn,
       targetLabel: "Target: 160–230 kPa (Limit 300)",
       fillColor:
         state.pressure >= OPTIMAL.pressureWarn
@@ -3088,7 +3096,7 @@ function drawTrayBays() {
   }
 
   function drawTargetBar(opts) {
-    const { x, y, w, label, valueText, value, min, max, optMin, optMax, targetLabel, fillColor } = opts;
+    const { x, y, w, label, valueText, value, min, max, optMin, optMax, dangerAt, targetLabel, fillColor } = opts;
 
     ctx.save();
     ctx.textAlign = "left";
@@ -3121,6 +3129,19 @@ function drawTrayBays() {
     ctx.fillRect(optX, trackY + 2, optW, trackH - 4);
     ctx.strokeStyle = "#24e59c";
     ctx.strokeRect(optX, trackY + 1, optW, trackH - 2);
+
+    // Red Danger Zone Highlight
+    if (typeof dangerAt === "number") {
+      const dangerRatio = (dangerAt - min) / (max - min);
+      const dangerX = x + dangerRatio * w;
+      ctx.fillStyle = "rgba(255, 75, 99, 0.24)";
+      ctx.fillRect(dangerX, trackY + 2, Math.max(0, x + w - dangerX), trackH - 4);
+      ctx.strokeStyle = "#ff4b63";
+      ctx.beginPath();
+      ctx.moveTo(dangerX, trackY + 1);
+      ctx.lineTo(dangerX, trackY + trackH - 1);
+      ctx.stroke();
+    }
 
     // Value Indicator Marker Line
     const valRatio = Math.max(0, Math.min(1, (value - min) / (max - min)));
