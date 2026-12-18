@@ -1750,19 +1750,32 @@ function updateCoachMessage() {
     ui.coachMessage.textContent = "HIGH PRESSURE WARNING! Hold Q (Decrease Pressure) below 230 kPa.";
   } else if (!state.cycleStarted && anySealed) {
     if (!isTemperatureInSafeRange()) {
+      const tempDelta = state.temp < OPTIMAL.tempMin
+        ? OPTIMAL.tempMin - state.temp
+        : state.temp - OPTIMAL.tempMax;
       ui.coachMessage.textContent = state.temp < OPTIMAL.tempMin
-        ? "Step 2/5: Temp is low — hold W (Increase Temp) into 121–135 °C."
-        : "Step 2/5: Temp is high — hold S (Decrease Temp) into 121–135 °C.";
+        ? `Step 2/5: Temp is low (+${tempDelta.toFixed(1)}°C needed) — hold W into 121–135 °C.`
+        : `Step 2/5: Temp is high (−${tempDelta.toFixed(1)}°C needed) — hold S into 121–135 °C.`;
     } else if (!isPressureInTargetRange()) {
+      const pressDelta = state.pressure < OPTIMAL.pressureMin
+        ? Math.ceil(OPTIMAL.pressureMin - state.pressure)
+        : Math.ceil(state.pressure - OPTIMAL.pressureMax);
       ui.coachMessage.textContent = state.pressure < OPTIMAL.pressureMin
-        ? "Step 2/5: Pressure is low — hold E (Increase Pressure) into 160–230 kPa."
-        : "Step 2/5: Pressure is high — hold Q (Decrease Pressure) into 160–230 kPa.";
+        ? `Step 2/5: Pressure is low (+${pressDelta} kPa needed) — hold E into 160–230 kPa.`
+        : `Step 2/5: Pressure is high (−${pressDelta} kPa needed) — hold Q into 160–230 kPa.`;
     } else {
       ui.coachMessage.textContent = "Step 3/5: Both gauges SAFE! Click START CYCLE (or press C) to begin sterilization!";
     }
   } else if (state.cycleStarted) {
     if (!optimal) {
-      ui.coachMessage.textContent = "Step 4/5 PAUSED: Adjust Temp (121–135°C) & Pressure (160–230 kPa) back into green!";
+      const cues = [];
+      if (!isTemperatureInSafeRange()) {
+        cues.push(state.temp < OPTIMAL.tempMin ? "Temp +W" : "Temp −S");
+      }
+      if (!isPressureInTargetRange()) {
+        cues.push(state.pressure < OPTIMAL.pressureMin ? "Press +E" : "Press −Q");
+      }
+      ui.coachMessage.textContent = `Step 4/5 PAUSED (${cues.join(", ")}): Re-enter 121–135°C & 160–230 kPa!`;
     } else {
       const activeBay = state.bays.find((b) => b.hasTray && b.sealed && !b.sterile);
       const pct = activeBay ? Math.round(activeBay.progress) : 0;
