@@ -76,8 +76,15 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 function initCanvas() {
-  canvas.width = CANVAS_WIDTH;
-  canvas.height = CANVAS_HEIGHT;
+  const rawDpr = typeof window !== "undefined" && Number.isFinite(window.devicePixelRatio)
+    ? window.devicePixelRatio
+    : 1;
+  const dpr = Math.max(1, Math.min(2, rawDpr));
+  canvas.width = Math.round(CANVAS_WIDTH * dpr);
+  canvas.height = Math.round(CANVAS_HEIGHT * dpr);
+  if (typeof ctx.setTransform === "function") {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 }
 
 const ui = {
@@ -815,8 +822,8 @@ document.addEventListener("visibilitychange", () => {
 function getCanvasCoordinates(event) {
   const rect = canvas.getBoundingClientRect();
   return {
-    x: ((event.clientX - rect.left) * canvas.width) / rect.width,
-    y: ((event.clientY - rect.top) * canvas.height) / rect.height
+    x: ((event.clientX - rect.left) * CANVAS_WIDTH) / rect.width,
+    y: ((event.clientY - rect.top) * CANVAS_HEIGHT) / rect.height
   };
 }
 
@@ -1929,7 +1936,7 @@ function syncHUD() {
 // 6. 2D HTML5 CANVAS RENDERING
 // --------------------------------------------------------------------------
 function render() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
   drawBackground();
   drawAutoclaveVessel();
@@ -1941,8 +1948,8 @@ function render() {
 }
 
 function drawBackground() {
-  const w = canvas.width;
-  const h = canvas.height;
+  const w = CANVAS_WIDTH;
+  const h = CANVAS_HEIGHT;
   const t = state.animTime;
   const isAlert = state.pressure >= OPTIMAL.pressureWarn || state.temp >= OPTIMAL.tempOverheat;
 
@@ -3422,6 +3429,7 @@ function drawTrayBays() {
   }
 
   initCanvas();
+  window.addEventListener("resize", initCanvas);
   sound.enabled = !loadMutePreference();
   applyMuteUI();
   ui.bestScoreStart.textContent = state.bestScore;
