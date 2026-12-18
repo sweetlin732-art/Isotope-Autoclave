@@ -299,6 +299,10 @@ const sound = {
     } else if (kind === "vent") {
       this.tone(540, 240, 0.07, "triangle", 0.028);
     }
+  },
+  optimalLock() {
+    this.tone(660, 880, 0.09, "sine", 0.07, 0);
+    this.tone(880, 1046, 0.12, "sine", 0.07, 0.07);
   }
 };
 
@@ -434,7 +438,8 @@ const state = {
   refuelFlash: 0,
   optimalStreakTime: 0,
   cycleTimeTotal: 0,
-  cycleOptimalTime: 0
+  cycleOptimalTime: 0,
+  wasOptimal: false
 };
 
 function createTrayBays(count) {
@@ -521,6 +526,7 @@ function startLevel(levelId, keepScore = false) {
   state.optimalStreakTime = 0;
   state.cycleTimeTotal = 0;
   state.cycleOptimalTime = 0;
+  state.wasOptimal = false;
   physicsAccumulator = 0;
 
   // Seed initial glowing chamber trail particles so motion looks fluid from frame 1
@@ -1563,6 +1569,11 @@ function update(dt) {
 
   // 5. Update Tray Sterilization, Safe-Condition Scoring & Combo Timer
   const optimal = isInOptimalZone();
+  if (optimal && !state.wasOptimal && !state.doorManualOpen) {
+    sound.optimalLock();
+    addFloatingText(275, 134, "SAFE ZONE LOCKED", "#1ff2a4");
+  }
+  state.wasOptimal = optimal;
   const hasActiveCycle = state.cycleStarted && state.bays.some((b) => b.hasTray && b.sealed && !b.sterile);
 
   if (state.combo > 1) {
