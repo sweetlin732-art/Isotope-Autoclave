@@ -382,6 +382,7 @@ const state = {
   comboTimer: 0,
   safePressureTimer: 0,
   safeTempTimer: 0,
+  steadyBonusTimer: 0,
   unsafePressureTimer: 0,
   unsafeTempTimer: 0,
   safetyBreachCount: 0,
@@ -478,6 +479,7 @@ function startLevel(levelId, keepScore = false) {
   state.comboTimer = 0;
   state.safePressureTimer = 0;
   state.safeTempTimer = 0;
+  state.steadyBonusTimer = 0;
   state.unsafePressureTimer = 0;
   state.unsafeTempTimer = 0;
   state.safetyBreachCount = 0;
@@ -1589,10 +1591,17 @@ function update(dt) {
     state.safeTempTimer = 0;
   }
 
-  if (optimal) {
+  if (hasActiveCycle && !state.doorManualOpen && optimal) {
     state.optimalStreakTime += dt;
+    state.steadyBonusTimer += dt;
+    if (state.steadyBonusTimer >= 6.0) {
+      state.steadyBonusTimer -= 6.0;
+      awardPoints(60, "STEADY HOLD", 275, 118, "#1ff2a4");
+      incrementCombo();
+    }
   } else {
     state.optimalStreakTime = 0;
+    state.steadyBonusTimer = 0;
   }
 
   for (const bay of state.bays) {
