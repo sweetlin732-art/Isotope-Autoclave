@@ -668,10 +668,35 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (event.code === "KeyP" || event.code === "Escape") {
+    if (!ui.instructionsOverlay.classList.contains("hidden") && event.code === "Escape") {
+      showMainMenu();
+      return;
+    }
     togglePause();
     return;
   }
-  if (state.mode !== "playing") return;
+  if (state.mode !== "playing") {
+    const isButtonFocused = event.target && event.target.tagName === "BUTTON";
+    if (state.mode === "menu" && ui.instructionsOverlay.classList.contains("hidden")) {
+      if (event.code === "Digit1") selectMenuLevel(1);
+      else if (event.code === "Digit2") selectMenuLevel(2);
+      else if ((event.code === "Enter" || event.code === "Space") && !event.repeat && !isButtonFocused) {
+        event.preventDefault();
+        sound.ensure();
+        startLevel(state.selectedLevel, false);
+      }
+    } else if (state.mode === "paused" && event.code === "Enter" && !event.repeat && !isButtonFocused) {
+      event.preventDefault();
+      togglePause();
+    } else if (state.mode === "levelComplete" && event.code === "Enter" && !event.repeat && !isButtonFocused) {
+      event.preventDefault();
+      startLevel(state.levelId === 1 ? 2 : 1, state.levelId === 1);
+    } else if (state.mode === "gameover" && (event.code === "Enter" || event.code === "KeyR") && !event.repeat && !isButtonFocused) {
+      event.preventDefault();
+      startLevel(state.levelId, false);
+    }
+    return;
+  }
 
   switch (event.code) {
     case "KeyW":
