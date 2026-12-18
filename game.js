@@ -1528,7 +1528,12 @@ function update(dt) {
   if (state.doorManualOpen) {
     state.steamLevel = clampSteamLevel(state.steamLevel - 28 * dt);
   }
-  state.steamLevel = clampSteamLevel(state.steamLevel - cfg.steamBleed * dt);
+  const condensationFactor = state.temp < 100
+    ? 1.35
+    : isTemperatureInSafeRange()
+      ? 0.85
+      : 1.0;
+  state.steamLevel = clampSteamLevel(state.steamLevel - cfg.steamBleed * condensationFactor * dt);
 
   const thermalPressure = 100 + Math.max(0, state.temp - 20) * 0.68;
   const level2PressureWave = state.levelId === 2
