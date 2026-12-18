@@ -24,7 +24,7 @@
       </div>
 
       <div class="header-actions">
-        <button id="soundToggleBtn" class="header-btn" type="button" title="Toggle Sound Effects">
+        <button id="soundToggleBtn" class="header-btn" type="button" title="Toggle Sound Effects (M)">
           SFX: ON
         </button>
         <button id="pauseBtn" class="header-btn" type="button" title="Pause or Resume (P)">
@@ -88,10 +88,18 @@
           <h2 id="instructionsTitle">HOW TO PLAY</h2>
 
           <div class="instructions-body">
-            <p><strong>Step 1 &ndash; Load, Align &amp; Seal:</strong> Click a Tray Bay (or press <code>Space</code>) to load. In Level 2, click again to <strong>align</strong> the tray into its brackets, then click to <strong>seal</strong> it.</p>
-            <p><strong>Step 2 &ndash; Adjust Temp &amp; Pressure:</strong> Use <code>W</code>/<code>S</code> (Temp) and <code>E</code>/<code>Q</code> (Pressure) until both meters show <strong>TARGET SAFE</strong> (<code>121&ndash;135&deg;C</code>, <code>160&ndash;230 kPa</code>).</p>
-            <p><strong>Step 3 &ndash; Start Cycle &amp; Maintain:</strong> Click <strong>START CYCLE</strong> (or press <code>C</code>) and counter pressure surges or thermal drift until <code>100% STERILE</code>, then unload!</p>
-            <p><strong>Educational Note:</strong> Real autoclaves sterilize with <strong>pressurized steam heat</strong>, not radioactivity. The half-life core (<code>R</code> to reset) is an educational decay simulation.</p>
+            <p><strong>Step 1 &ndash; Load, Align &amp; Seal:</strong> Click a Tray Bay (or press <code>Space</code>) to
+              load. In Level 2, click again to <strong>align</strong> the tray into its brackets, then click to
+              <strong>seal</strong> it.</p>
+            <p><strong>Step 2 &ndash; Adjust Temp &amp; Pressure:</strong> Use <code>W</code>/<code>S</code> (Temp) and
+              <code>E</code>/<code>Q</code> (Pressure) until both meters show <strong>TARGET SAFE</strong>
+              (<code>121&ndash;135&deg;C</code>, <code>160&ndash;230 kPa</code>).</p>
+            <p><strong>Step 3 &ndash; Start Cycle &amp; Maintain:</strong> Click <strong>START CYCLE</strong> (or press
+              <code>C</code>) and counter pressure surges or thermal drift until <code>100% STERILE</code>, then unload!
+            </p>
+            <p><strong>Educational Note:</strong> Real autoclaves sterilize with <strong>pressurized steam
+                heat</strong>, not radioactivity. The half-life core (<code>R</code> to reset) is an educational decay
+              simulation.</p>
           </div>
 
           <div class="overlay-actions">
@@ -111,7 +119,8 @@
         </div>
 
         <!-- VICTORY / LEVEL COMPLETE OVERLAY -->
-        <div id="levelCompleteOverlay" class="overlay-card victory-card hidden" role="dialog" aria-labelledby="completeTitle">
+        <div id="levelCompleteOverlay" class="overlay-card victory-card hidden" role="dialog"
+          aria-labelledby="completeTitle">
           <p id="completeKicker" class="overlay-kicker victory-text">CYCLE VICTORY</p>
           <h2 id="completeTitle">LEVEL 1 STERILIZED</h2>
           <p id="completeDesc" class="overlay-desc">
@@ -292,17 +301,20 @@
          3. INTERACTIVE OPERATOR CONTROL DECK (Mouse + Keyboard)
          ==================================================================== -->
     <section class="control-deck" aria-label="Autoclave Control Deck">
-      <button id="btnHeater" class="ctrl-btn ctrl-heat" type="button" title="Increase Chamber Temperature (W / Up Arrow)">
+      <button id="btnHeater" class="ctrl-btn ctrl-heat" type="button"
+        title="Increase Chamber Temperature (W / Up Arrow)">
         <span class="ctrl-title">INCREASE TEMP</span>
         <span class="ctrl-key">+Heater &bull; Hold W / &uarr;</span>
       </button>
 
-      <button id="btnCoolant" class="ctrl-btn ctrl-cool" type="button" title="Decrease Chamber Temperature (S / Down Arrow)">
+      <button id="btnCoolant" class="ctrl-btn ctrl-cool" type="button"
+        title="Decrease Chamber Temperature (S / Down Arrow)">
         <span class="ctrl-title">DECREASE TEMP</span>
         <span class="ctrl-key">&minus;Coolant &bull; Hold S / &darr;</span>
       </button>
 
-      <button id="btnSteam" class="ctrl-btn ctrl-steam" type="button" title="Increase Chamber Pressure (E / Right Arrow)">
+      <button id="btnSteam" class="ctrl-btn ctrl-steam" type="button"
+        title="Increase Chamber Pressure (E / Right Arrow)">
         <span class="ctrl-title">INCREASE PRESSURE</span>
         <span class="ctrl-key">+Steam &bull; Hold E / &rarr;</span>
       </button>
@@ -312,12 +324,13 @@
         <span class="ctrl-key">&minus;Vent &bull; Hold Q / &larr;</span>
       </button>
 
-      <button id="btnRefuel" class="ctrl-btn ctrl-isotope" type="button">
+      <button id="btnRefuel" class="ctrl-btn ctrl-isotope" type="button" title="Insert Fresh Isotope Core Pellet (R)">
         <span class="ctrl-title">REFUEL ISOTOPE</span>
         <span class="ctrl-key">Press R (<span id="pelletCountText">3</span> left)</span>
       </button>
 
-      <button id="btnTrayAction" class="ctrl-btn ctrl-tray" type="button">
+      <button id="btnTrayAction" class="ctrl-btn ctrl-tray" type="button"
+        title="Load, Align, Seal, or Unload Tray (Space / Enter)">
         <span class="ctrl-title">LOAD / SEAL / UNLOAD</span>
         <span class="ctrl-key">Space or Click Bay</span>
       </button>

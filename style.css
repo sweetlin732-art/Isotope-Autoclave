@@ -1047,6 +1047,12 @@ body {
   box-shadow: none;
 }
 
+button:focus-visible {
+  outline: 2px solid var(--cyan-core);
+  outline-offset: 2px;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+}
+
 /* ==========================================================================
    5. Responsive Layout Breakpoints
    ========================================================================== */
