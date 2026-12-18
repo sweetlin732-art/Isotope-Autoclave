@@ -1798,8 +1798,13 @@ function syncHUD() {
   ui.levelValue.textContent = `${state.levelId} / 2`;
   ui.traysValue.textContent = `${state.traysCompleted} / ${cfg.targetTrays}`;
   ui.scoreValue.textContent = state.score;
-  ui.comboValue.textContent = `x${state.combo}`;
+  ui.comboValue.textContent = state.combo > 1 && state.comboTimer > 0
+    ? `x${state.combo} (${state.comboTimer.toFixed(1)}s)`
+    : `x${state.combo}`;
   ui.comboValue.classList.toggle("combo-hot", state.combo >= 2);
+  if (ui.comboValue.parentElement && ui.comboValue.parentElement.classList) {
+    ui.comboValue.parentElement.classList.toggle("combo-active-card", state.combo >= 3);
+  }
   ui.bestScorePanel.textContent = state.bestScore;
   ui.pelletCountText.textContent = state.pelletsLeft;
   ui.btnRefuel.disabled = state.pelletsLeft <= 0;

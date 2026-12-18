@@ -303,6 +303,11 @@ body {
   text-shadow: 0 0 12px rgba(31, 242, 164, 0.5);
 }
 
+.info-card.combo-active-card {
+  border-color: rgba(31, 242, 164, 0.65);
+  box-shadow: 0 0 14px rgba(31, 242, 164, 0.25);
+}
+
 .info-value.best-gold {
   color: var(--amber);
 }
