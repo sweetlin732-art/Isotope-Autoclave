@@ -779,9 +779,6 @@ window.addEventListener("keydown", (event) => {
   syncControlButtonStyles();
 });
 
-// Clear held inputs if browser window loses focus so keys/buttons never stick
-window.addEventListener("blur", clearActiveInputs);
-
 window.addEventListener("keyup", (event) => {
   switch (event.code) {
     case "KeyW":
@@ -806,6 +803,13 @@ window.addEventListener("keyup", (event) => {
 
 // Clear held inputs if browser window loses focus so keys/buttons never stick
 window.addEventListener("blur", clearActiveInputs);
+
+// Auto-pause active sterilization if user switches browser tabs
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state.mode === "playing") {
+    togglePause();
+  }
+});
 
 // Convert browser client coordinates to logical 840x480 canvas coordinates
 function getCanvasCoordinates(event) {
