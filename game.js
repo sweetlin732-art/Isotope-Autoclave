@@ -538,6 +538,7 @@ function startLevel(levelId, keepScore = false) {
   hideAllOverlays();
 
   ui.pauseBtn.textContent = "PAUSE";
+  ui.pauseBtn.setAttribute("aria-pressed", "false");
   ui.levelSubtitle.textContent = cfg.name;
   syncHUD();
 }
@@ -573,6 +574,8 @@ function showMainMenu() {
   clearActiveInputs();
   hideAllOverlays();
   syncHUD();
+  ui.pauseBtn.textContent = "PAUSE";
+  ui.pauseBtn.setAttribute("aria-pressed", "false");
   ui.bestScoreStart.textContent = state.bestScore;
   ui.startOverlay.classList.remove("hidden");
 }
@@ -929,11 +932,13 @@ function togglePause() {
     clearActiveInputs();
     ui.pauseOverlay.classList.remove("hidden");
     ui.pauseBtn.textContent = "RESUME";
+    ui.pauseBtn.setAttribute("aria-pressed", "true");
   } else if (state.mode === "paused") {
     state.mode = "playing";
     physicsAccumulator = 0;
     ui.pauseOverlay.classList.add("hidden");
     ui.pauseBtn.textContent = "PAUSE";
+    ui.pauseBtn.setAttribute("aria-pressed", "false");
   }
 }
 

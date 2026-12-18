@@ -24,10 +24,10 @@
       </div>
 
       <div class="header-actions">
-        <button id="soundToggleBtn" class="header-btn" type="button" title="Toggle Sound Effects (M)">
+        <button id="soundToggleBtn" class="header-btn" type="button" aria-pressed="false" title="Toggle Sound Effects (M)">
           SFX: ON
         </button>
-        <button id="pauseBtn" class="header-btn" type="button" title="Pause or Resume (P)">
+        <button id="pauseBtn" class="header-btn" type="button" aria-pressed="false" title="Pause or Resume (P)">
           PAUSE
         </button>
         <button id="restartBtn" class="header-btn btn-restart" type="button" title="Restart Current Level">
@@ -238,7 +238,7 @@
             <span class="safe-label">121&ndash;135 SAFE</span>
             <span class="danger-label">145+</span>
           </div>
-          <div id="overheatBanner" class="overheat-banner hidden" role="alert">
+          <div id="overheatBanner" class="overheat-banner hidden" role="alert" aria-live="assertive">
             OVERHEATING WARNING! COOL CHAMBER NOW
           </div>
         </div>
@@ -285,14 +285,14 @@
           </p>
         </div>
 
-        <div id="objectiveBanner" class="objective-banner">
+        <div id="objectiveBanner" class="objective-banner" aria-live="polite">
           <span class="info-label">OBJECTIVE</span>
           <strong id="objectiveText">Sterilize 1 sealed tray within 60s</strong>
         </div>
 
         <div class="coach-box">
           <span class="coach-tag">OPERATOR GUIDE</span>
-          <p id="coachMessage">Select a level and press Start Game to begin.</p>
+          <p id="coachMessage" aria-live="polite">Select a level and press Start Game to begin.</p>
         </div>
       </aside>
     </main>
