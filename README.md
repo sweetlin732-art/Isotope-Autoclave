@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # G0790 – Isotope Autoclave
 
 An interactive 2D HTML5 Canvas laboratory simulation game built for **G0790**, challenging players to prepare sealed instrument trays, regulate autoclave temperature and steam pressure, monitor an educational radioactive half-life decay core, and complete sterilization cycles before time runs out.
@@ -125,7 +124,3 @@ cd isotope-autoclave
 - `game.js` — 2D Canvas simulation engine, physics, half-life model, scoring, input handling, and Web Audio synthesizer
 - `.gitignore` — Standard ignores for OS, editor, and temporary files
 - `README.md` — Project documentation
-=======
-# Isotope-Autoclave
-Isotope-Autoclave 2D Game
->>>>>>> origin/main
