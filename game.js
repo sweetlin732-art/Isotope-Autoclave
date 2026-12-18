@@ -63,6 +63,7 @@ const OPTIMAL = {
 };
 
 const STORAGE_KEY = "g0790_autoclave_sim_best";
+const MUTE_STORAGE_KEY = "g0790_autoclave_sim_muted";
 
 // Logical Canvas Dimensions (840x480 2D simulation viewport)
 const CANVAS_WIDTH = 840;
@@ -301,10 +302,16 @@ const sound = {
   }
 };
 
-function toggleMuteSound() {
-  sound.enabled = !sound.enabled;
+function applyMuteUI() {
   ui.soundBtn.textContent = sound.enabled ? "SFX: ON" : "SFX: OFF";
   ui.soundBtn.classList.toggle("muted", !sound.enabled);
+  ui.soundBtn.setAttribute("aria-pressed", String(!sound.enabled));
+}
+
+function toggleMuteSound() {
+  sound.enabled = !sound.enabled;
+  saveMutePreference(!sound.enabled);
+  applyMuteUI();
   if (!sound.enabled) {
     sound.setMachineHum(false);
   } else {
@@ -327,6 +334,20 @@ function loadBestScore() {
 function saveBestScore(value) {
   try {
     localStorage.setItem(STORAGE_KEY, String(value));
+  } catch (_) { }
+}
+
+function loadMutePreference() {
+  try {
+    return localStorage.getItem(MUTE_STORAGE_KEY) === "true";
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveMutePreference(muted) {
+  try {
+    localStorage.setItem(MUTE_STORAGE_KEY, String(Boolean(muted)));
   } catch (_) { }
 }
 
@@ -3303,6 +3324,8 @@ function drawTrayBays() {
   }
 
   initCanvas();
+  sound.enabled = !loadMutePreference();
+  applyMuteUI();
   ui.bestScoreStart.textContent = state.bestScore;
   state.bays = createTrayBays(1);
   state.isotopeParticles = createIsotopeParticles(LEVELS[1].initialParticles, LEVELS[1].halfLife);
