@@ -164,6 +164,7 @@ const sound = {
   enabled: true,
   ctx: null,
   lastWarnTime: 0,
+  lastControlCueTime: 0,
   humOsc: null,
   humHarmonic: null,
   humGain: null,
@@ -282,6 +283,20 @@ const sound = {
       this.lastWarnTime = now;
       this.tone(740, 560, 0.09, "square", 0.055, 0);
       this.tone(620, 480, 0.09, "square", 0.05, 0.11);
+    }
+  },
+  controlPulse(kind) {
+    const now = performance.now();
+    if (now - this.lastControlCueTime < 180) return;
+    this.lastControlCueTime = now;
+    if (kind === "heat") {
+      this.tone(190, 235, 0.06, "triangle", 0.028);
+    } else if (kind === "cool") {
+      this.tone(420, 310, 0.06, "sine", 0.025);
+    } else if (kind === "steam") {
+      this.tone(320, 440, 0.055, "sine", 0.024);
+    } else if (kind === "vent") {
+      this.tone(540, 240, 0.07, "triangle", 0.028);
     }
   }
 };
@@ -1423,10 +1438,17 @@ function update(dt) {
     }
   }
 
+  if (activeInput.heat) {
+    sound.controlPulse("heat");
+  } else if (activeInput.cool) {
+    sound.controlPulse("cool");
+  }
   if (activeInput.steam) {
+    sound.controlPulse("steam");
     state.steamLevel = clampSteamLevel(state.steamLevel + 30 * dt);
   }
   if (activeInput.vent) {
+    sound.controlPulse("vent");
     state.steamLevel = clampSteamLevel(state.steamLevel - 46 * dt);
     // Spawn visible steam plume escaping top relief pipe
     if (Math.random() < 0.7) {
