@@ -479,6 +479,7 @@ function startLevel(levelId, keepScore = false) {
   state.floatingTexts = [];
   state.refuelFlash = 0;
   state.optimalStreakTime = 0;
+  physicsAccumulator = 0;
 
   // Seed initial glowing chamber trail particles so motion looks fluid from frame 1
   for (let i = 0; i < 16; i++) {
@@ -520,6 +521,7 @@ function showMainMenu() {
   state.lastWarnSecond = -1;
   state.cycleStarted = false;
   state.bays = createTrayBays(LEVELS[state.selectedLevel].bayCount);
+  physicsAccumulator = 0;
   clearActiveInputs();
   hideAllOverlays();
   syncHUD();
@@ -850,6 +852,7 @@ function togglePause() {
     ui.pauseBtn.textContent = "RESUME";
   } else if (state.mode === "paused") {
     state.mode = "playing";
+    physicsAccumulator = 0;
     ui.pauseOverlay.classList.add("hidden");
     ui.pauseBtn.textContent = "PAUSE";
   }
@@ -3190,20 +3193,36 @@ function drawTrayBays() {
   }
 
   // --------------------------------------------------------------------------
-  // 7. MAIN ANIMATION LOOP (requestAnimationFrame) & STARTUP
+  // 7. MAIN ANIMATION LOOP (Fixed-Timestep Physics + requestAnimationFrame)
   // --------------------------------------------------------------------------
+  const FIXED_DT = 1 / 60;
+  const MAX_PHYSICS_STEPS = 5;
+  let physicsAccumulator = 0;
   let lastTime = performance.now();
 
   function gameLoop(now) {
-    // Compute elapsed frame time (dt) in seconds, clamped to avoid huge jumps
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    // Clamp frame delta to avoid simulation spikes after tab switches
+    const frameDt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
-    state.animTime += dt;
+    state.animTime += frameDt;
 
-    update(dt);
+    if (state.mode === "playing") {
+      physicsAccumulator += frameDt;
+      let steps = 0;
+      while (physicsAccumulator >= FIXED_DT && steps < MAX_PHYSICS_STEPS) {
+        update(FIXED_DT);
+        physicsAccumulator -= FIXED_DT;
+        steps += 1;
+      }
+      if (steps >= MAX_PHYSICS_STEPS) {
+        physicsAccumulator = 0;
+      }
+    } else {
+      physicsAccumulator = 0;
+    }
 
     // Smoothly interpolate analog gauge display needles & update continuous machine operating hum
-    const lerpRate = Math.min(1, 10 * dt);
+    const lerpRate = Math.min(1, 10 * frameDt);
     state.displayTemp += (state.temp - state.displayTemp) * lerpRate;
     state.displayPressure += (state.pressure - state.displayPressure) * lerpRate;
 
