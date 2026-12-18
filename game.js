@@ -2914,6 +2914,23 @@ function drawTrayBays() {
     ctx.font = "bold 9px Consolas, monospace";
     ctx.fillText("Click / [O]", lhX + lhW / 2, lhY + 34);
 
+    if (mouse.hoveredDoor && state.mode === "playing") {
+      const breachRisk = !state.doorManualOpen && state.cycleStarted && state.pressure >= OPTIMAL.pressureMin;
+      const tipText = breachRisk ? "PRESSURIZED — DO NOT OPEN!" : state.doorManualOpen ? "CLICK TO SEAL [O]" : "TOGGLE HATCH [O]";
+      const tipW = breachRisk ? 170 : 126;
+      const tipX = Math.min(lhX + lhW / 2 - tipW / 2, 488 - tipW);
+      const tipY = lhY - 26;
+      roundRect(ctx, tipX, tipY, tipW, 20, 5);
+      ctx.fillStyle = breachRisk ? "rgba(48, 12, 22, 0.94)" : "rgba(6, 20, 38, 0.94)";
+      ctx.fill();
+      ctx.strokeStyle = breachRisk ? "#ff4b63" : "#00e5ff";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = breachRisk ? "#ff7a8c" : "#00e5ff";
+      ctx.font = "bold 9px Consolas, monospace";
+      ctx.fillText(tipText, tipX + tipW / 2, tipY + 13);
+    }
+
     // Transform around the left hinge to swing the circular door in 2.5D perspective
     ctx.translate(hingeX, doorCenterY);
     ctx.scale(scaleX, 1);
