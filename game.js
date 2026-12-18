@@ -432,7 +432,9 @@ const state = {
   ventParticles: [],
   floatingTexts: [],
   refuelFlash: 0,
-  optimalStreakTime: 0
+  optimalStreakTime: 0,
+  cycleTimeTotal: 0,
+  cycleOptimalTime: 0
 };
 
 function createTrayBays(count) {
@@ -517,6 +519,8 @@ function startLevel(levelId, keepScore = false) {
   state.floatingTexts = [];
   state.refuelFlash = 0;
   state.optimalStreakTime = 0;
+  state.cycleTimeTotal = 0;
+  state.cycleOptimalTime = 0;
   physicsAccumulator = 0;
 
   // Seed initial glowing chamber trail particles so motion looks fluid from frame 1
@@ -1252,18 +1256,23 @@ function completeCurrentLevel() {
   sound.levelWin();
   syncHUD();
 
+  const stabilityPct = state.cycleTimeTotal > 0
+    ? Math.round((state.cycleOptimalTime / state.cycleTimeTotal) * 100)
+    : 100;
+  const timeLeftSec = Math.ceil(state.timeLeft);
+
   if (state.levelId === 1) {
     ui.completeKicker.textContent = "LEVEL 1 COMPLETE";
     ui.completeTitle.textContent = "BASIC AUTOCLAVE ALIGNMENT PASSED";
     ui.completeDesc.textContent =
-      `You loaded & sealed the tray, aligned temperature & pressure, and maintained safe sterilization! Bonus: +${timeBonus + fuelBonus}.`;
+      `You loaded & sealed the tray, aligned temperature & pressure (${stabilityPct}% stability, ${timeLeftSec}s left). Bonus: +${timeBonus + fuelBonus}.`;
     ui.nextLevelBtn.textContent = "START LEVEL 2";
   } else {
     ui.completeKicker.textContent = "LEVEL 2 COMPLETE";
     ui.completeTitle.textContent = "ADVANCED AUTOCLAVE MASTERED";
     const speedNote = speedClearBonus > 0 ? ` Speed Clear Bonus: +${speedClearBonus}!` : "";
     ui.completeDesc.textContent =
-      `All ${cfg.targetTrays} trays sterilized under dynamic pressure & temperature challenges!${speedNote}`;
+      `All ${cfg.targetTrays} trays sterilized (${stabilityPct}% stability, ${timeLeftSec}s left)!${speedNote}`;
     ui.nextLevelBtn.textContent = "PLAY AGAIN (LEVEL 1)";
   }
 
@@ -1271,8 +1280,8 @@ function completeCurrentLevel() {
   ui.completeTimeBonus.textContent = `+${timeBonus + fuelBonus + speedClearBonus}`;
   ui.completeBest.textContent = state.bestScore;
   ui.winSafetyStatus.textContent = state.safetyBreachCount === 0
-    ? "Safe Throughout (100%)"
-    : `Recovered (${state.safetyBreachCount} alert)`;
+    ? `Safe Throughout (${stabilityPct}%)`
+    : `Recovered (${state.safetyBreachCount} alert, ${stabilityPct}%)`;
   ui.levelCompleteOverlay.classList.remove("hidden");
 }
 
@@ -1589,6 +1598,11 @@ function update(dt) {
   } else {
     state.safePressureTimer = 0;
     state.safeTempTimer = 0;
+  }
+
+  if (hasActiveCycle && !state.doorManualOpen) {
+    state.cycleTimeTotal += dt;
+    if (optimal) state.cycleOptimalTime += dt;
   }
 
   if (hasActiveCycle && !state.doorManualOpen && optimal) {
