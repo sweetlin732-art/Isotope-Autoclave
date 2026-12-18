@@ -38,12 +38,12 @@ An interactive 2D HTML5 Canvas laboratory simulation game built for **G0790**, c
 ## Features
 
 - **Two Complete Playable Levels:** Guided beginner-friendly Level 1 and fast-paced dual-bay Level 2.
-- **Interactive 2D Canvas Chamber (`840×480`):** Animated circular chamber door, tray loading/alignment/sealing mechanics, venting steam plumes, glowing indicator lights, and color-coded chamber particle trails.
-- **Physics & Telemetry HUD:** Live Temperature Meter (`121–135 °C` safe target) and Digital Pressure Meter (`160–230 kPa` safe target) with overheat/overpressure warning alerts.
+- **Interactive 2D Canvas Chamber (`840×480` HiDPI):** Animated circular chamber door with pressurized hover warnings, tray loading/alignment/sealing mechanics, venting steam plumes, glowing hazard alerts, and color-coded chamber particle trails scaled sharply for `devicePixelRatio` displays.
+- **Deterministic Physics & Telemetry HUD:** Fixed-timestep (`1/60s`) physics accumulator, temperature-dependent steam condensation, Live Temperature Meter (`121–135 °C` safe target) and Digital Pressure Meter (`160–230 kPa` safe target) with overheat/overpressure shutdown bars.
 - **Half-Life Decay Lattice & Curve:** Visual particle lattice, discrete decay burst animations, real-time decay curve graph, half-life countdown, and refuel core control.
-- **Scoring & Combo System:** Points awarded for tray alignment, sealing, maintaining safe pressure/temperature, tray completion, sterilization efficiency, time bonuses, and `x1–x5` combo multipliers with `localStorage` Best Score tracking and duplicate-reward protection.
-- **Procedural Web Audio SFX:** Copyright-free synthesized sound effects (button clicks, machine operating hum, warning beeps, success fanfare, failure alarm, timer countdown) with an **SFX ON/OFF** mute toggle.
-- **Responsive Design & Modals:** Clean dark-laboratory interface with Main Menu, Instructions Manual, Pause overlay, Victory checklist screen, and Safety Shutdown failure screen (`Try Again` and `Main Menu`).
+- **Scoring & Combo System:** Points awarded for tray alignment, sealing, maintaining safe pressure/temperature, steady-hold streaks, tray completion, stability percentage, time bonuses, and `x1–x5` combo countdown multipliers with `localStorage` Best Score tracking and duplicate-reward protection.
+- **Procedural Web Audio SFX:** Copyright-free synthesized sound effects (button clicks, machine operating hum, control pulses, optimal-zone lock chime, warning beeps, success fanfare, failure alarm, timer countdown) with persisted `localStorage` **SFX ON/OFF** mute toggle.
+- **Accessibility & Quality-of-Life:** ARIA live guidance and safety alerts, `focus-visible` keyboard rings, `prefers-reduced-motion` CSS support, modal keyboard navigation, and automatic pause on browser tab switch (`visibilitychange`).
 
 ---
 
@@ -99,8 +99,8 @@ This project runs completely client-side with zero build steps or external depen
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/sweetlin732-art/isotope-autoclave.git
-cd isotope-autoclave
+git clone https://github.com/sweetlin732-art/Isotope-Autoclave.git
+cd Isotope-Autoclave
 ```
 
 ### 2. Run Locally in Google Chrome
@@ -115,12 +115,19 @@ cd isotope-autoclave
   ```
   Then open `http://localhost:8080` in Google Chrome.
 
+### 3. Run Automated Tests
+Run the zero-dependency Node E2E regression suite:
+```bash
+node tests/e2e.test.js
+```
+
 ---
 
 ## Project Files
 
 - `index.html` — Application structure, canvas container, telemetry HUD, control deck, and modals
-- `style.css` — Responsive dark-laboratory styling, animations, and gauge UI
-- `game.js` — 2D Canvas simulation engine, physics, half-life model, scoring, input handling, and Web Audio synthesizer
+- `style.css` — Responsive dark-laboratory styling, animations, reduced-motion support, and gauge UI
+- `game.js` — 2D Canvas simulation engine, fixed-timestep physics, half-life model, scoring, input handling, and Web Audio synthesizer
+- `tests/e2e.test.js` — Automated end-to-end verification suite
 - `.gitignore` — Standard ignores for OS, editor, and temporary files
 - `README.md` — Project documentation
