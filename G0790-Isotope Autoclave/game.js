@@ -54,6 +54,8 @@
     pressure: 0,     // 0 to 45 PSI
     heating: false,
     venting: false,
+    doorOpen: false,
+    doorProgress: 1, // 1 = open, 0 = closed/sealed
     selectedTrayIndex: 0,
     trays: [],
     steamParticles: [],
@@ -68,6 +70,8 @@
     state.pressure = 0;
     state.heating = false;
     state.venting = false;
+    state.doorOpen = false;
+    state.doorProgress = 1; // Animates closed on start
     state.selectedTrayIndex = 0;
     state.steamParticles = [];
     state.trays = lvl.trays.map((t, i) => ({
@@ -128,6 +132,7 @@
 
   function completeLevel() {
     state.running = false;
+    state.doorOpen = true;
     const timeBonus = Math.round(state.timeLeft * 10);
     state.score += timeBonus;
     updateHUD();
@@ -153,6 +158,10 @@
   }
 
   function update(dt) {
+    // Smoothly animate autoclave circular door
+    const targetDoor = state.doorOpen ? 1 : 0;
+    state.doorProgress += (targetDoor - state.doorProgress) * Math.min(1, dt * 4);
+
     if (!state.running || state.paused) return;
 
     state.timeLeft -= dt;
@@ -301,6 +310,111 @@
     ctx.stroke();
   }
 
+  function drawDial(cx, cy, radius, ratio, label, color) {
+    ctx.save();
+    ctx.fillStyle = "#040914";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const angle = Math.PI * 0.75 + Math.min(1, Math.max(0, ratio)) * Math.PI * 1.5;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * (radius - 6), cy + Math.sin(angle) * (radius - 6));
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 9px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, cx, cy + radius + 12);
+    ctx.restore();
+  }
+
+  function drawAutoclaveMachine(inZone, isOver) {
+    const mx = 128, my = 62, mw = 644, mh = 382;
+
+    // Main autoclave outer body
+    const bodyGrad = ctx.createLinearGradient(mx, my, mx, my + mh);
+    bodyGrad.addColorStop(0, "#16243d");
+    bodyGrad.addColorStop(1, "#0b1426");
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeRect(mx, my, mw, mh);
+
+    // Safety warning lights on top of machine
+    const lightColor = isOver ? "#f87171" : inZone ? "#34d399" : "#fbbf24";
+    [mx + 40, mx + mw - 40].forEach((lx) => {
+      ctx.save();
+      ctx.shadowColor = lightColor;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = lightColor;
+      ctx.fillRect(lx - 12, my - 10, 24, 10);
+      ctx.restore();
+    });
+
+    // Large sealed chamber interior
+    ctx.fillStyle = "#050b16";
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 3;
+    ctx.fillRect(mx + 22, my + 42, mw - 170, mh - 66);
+    ctx.strokeRect(mx + 22, my + 42, mw - 170, mh - 66);
+
+    // Right-side integrated control display & analog gauges
+    const px = mx + mw - 132;
+    ctx.fillStyle = "#081224";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(px, my + 42, 112, mh - 66);
+    ctx.strokeRect(px, my + 42, 112, mh - 66);
+
+    // Control display screen
+    ctx.fillStyle = "#030a14";
+    ctx.fillRect(px + 10, my + 54, 92, 54);
+    ctx.strokeStyle = "#22d3ee";
+    ctx.strokeRect(px + 10, my + 54, 92, 54);
+    ctx.fillStyle = "#22d3ee";
+    ctx.font = "bold 10px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`T: ${Math.round(state.temperature)}C`, px + 16, my + 72);
+    ctx.fillText(`P: ${Math.round(state.pressure)} PSI`, px + 16, my + 87);
+    ctx.fillStyle = state.doorProgress < 0.15 ? "#34d399" : "#fbbf24";
+    ctx.fillText(state.doorProgress < 0.15 ? "SEALED" : "DOOR OPEN", px + 16, my + 102);
+
+    // Temperature & Pressure analog gauges
+    drawDial(px + 56, my + 162, 26, (state.temperature - 25) / 135, "TEMP", isOver ? "#f87171" : "#fbbf24");
+    drawDial(px + 56, my + 248, 26, state.pressure / 45, "PSI", "#22d3ee");
+
+    // Circular door (animates open/closed via state.doorProgress)
+    const doorCx = mx + 22 + (mw - 170) / 2 - state.doorProgress * 190;
+    const doorCy = my + 42 + (mh - 66) / 2;
+    const doorR = 128;
+
+    ctx.save();
+    ctx.globalAlpha = 0.28 + (1 - state.doorProgress) * 0.22;
+    ctx.fillStyle = "#0f233f";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(doorCx, doorCy, doorR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Locking wheel on circular door
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(doorCx, doorCy, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // ==========================================
   // 5. RENDER FUNCTION
   // ==========================================
@@ -310,11 +424,7 @@
     const inZone = isInSterilizationZone();
     const isOver = state.temperature > 134 || state.pressure > 30;
     drawLabBackground(inZone, isOver);
-
-    // Autoclave chamber frame
-    ctx.strokeStyle = "#1f2937";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+    drawAutoclaveMachine(inZone, isOver);
 
     // Status banner inside chamber
     ctx.fillStyle = inZone ? "#34d399" : isOver ? "#f87171" : "#9ca3af";
