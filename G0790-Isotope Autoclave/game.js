@@ -15,6 +15,10 @@
   const overlayTitle = document.getElementById("overlayTitle");
   const overlayDesc = document.getElementById("overlayDesc");
   const startBtn = document.getElementById("startBtn");
+  const instructionsBtn = document.getElementById("instructionsBtn");
+  const instructionsPanel = document.getElementById("instructionsPanel");
+  const levelSelect = document.getElementById("levelSelect");
+  const restartBtn = document.getElementById("restartBtn");
   const heatBtn = document.getElementById("heatBtn");
   const ventBtn = document.getElementById("ventBtn");
 
@@ -351,9 +355,22 @@
       loadLevel(state.levelIndex);
     } else {
       state.score = 0;
-      loadLevel(0);
+      const chosenLevel = Number(levelSelect ? levelSelect.value : 0);
+      loadLevel(chosenLevel);
     }
   });
+
+  if (instructionsBtn && instructionsPanel) {
+    instructionsBtn.addEventListener("click", () => {
+      instructionsPanel.classList.toggle("hidden");
+    });
+  }
+
+  if (restartBtn) {
+    restartBtn.addEventListener("click", () => {
+      loadLevel(state.levelIndex);
+    });
+  }
 
   requestAnimationFrame(loop);
 })();
