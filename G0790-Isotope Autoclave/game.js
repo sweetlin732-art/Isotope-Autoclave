@@ -115,14 +115,18 @@
   }
 
   function spawnSteam(count = 2) {
+    if (state.steamParticles.length > 45) return;
+    const colors = ["#22d3ee", "#38bdf8", "#a5f3fc"];
     for (let i = 0; i < count; i++) {
+      const speed = 28 + Math.random() * 65; // Varied particle speeds
       state.steamParticles.push({
-        x: 100 + Math.random() * 700,
-        y: 380 + Math.random() * 40,
-        vx: (Math.random() - 0.5) * 20,
-        vy: -30 - Math.random() * 40,
+        x: 160 + Math.random() * 460,
+        y: 375 + Math.random() * 25,
+        vx: (Math.random() - 0.5) * 36,
+        vy: -speed,
         life: 1.0,
-        size: 4 + Math.random() * 8
+        size: 2 + Math.random() * 3.5,
+        color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
   }
@@ -497,15 +501,28 @@
         : "HEATING REQUIRED — REACH 121–134°C & 15–30 PSI";
     ctx.fillText(statusMsg, canvas.width / 2, 82);
 
-    // Steam particles
+    // Glowing particles with smooth velocity trails
     for (const p of state.steamParticles) {
-      ctx.globalAlpha = Math.max(0, p.life * 0.35);
-      ctx.fillStyle = "#cbd5e1";
+      const alpha = Math.max(0, p.life * 0.65);
+      const col = p.color || "#38bdf8";
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = p.size * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.08, p.y - p.vy * 0.08);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
 
     // Draw sealed/unsealed sterilization trays
     state.trays.forEach((tray, idx) => {
