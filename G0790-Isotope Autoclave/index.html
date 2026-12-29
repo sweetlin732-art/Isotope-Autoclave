@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>G0790 - Isotope Autoclave</title>
+  <title>G0790 - Isotope Autoclave Simulation</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -15,61 +15,74 @@
       </div>
       <div class="stats-bar">
         <div class="stat">
+          <span class="label">LEVEL</span>
+          <span id="levelValue" class="value">1 / 2</span>
+        </div>
+        <div class="stat">
+          <span class="label">TIME</span>
+          <span id="timerValue" class="value">90s</span>
+        </div>
+        <div class="stat">
           <span class="label">SCORE</span>
           <span id="scoreValue" class="value">0</span>
-        </div>
-        <div class="stat">
-          <span class="label">BEST</span>
-          <span id="bestValue" class="value">0</span>
-        </div>
-        <div class="stat">
-          <span class="label">CYCLE</span>
-          <span id="waveValue" class="value">1</span>
         </div>
       </div>
     </header>
 
     <main class="chamber-wrapper">
-      <canvas id="gameCanvas" width="900" height="560"></canvas>
+      <canvas id="gameCanvas" width="900" height="500"></canvas>
 
       <div id="overlay" class="overlay">
         <div class="overlay-card">
-          <p class="eyebrow">CHAMBER CONTROL // G0790</p>
+          <p class="eyebrow">2D SIMULATION // EASY DIFFICULTY</p>
           <h2 id="overlayTitle">Isotope Autoclave</h2>
           <p id="overlayDesc" class="desc">
-            Stabilize volatile isotopes inside the pressurized autoclave before thermal runaway occurs.
+            Sterilize sealed isotope trays by keeping the autoclave in the target Temperature (121–134°C) and Pressure (15–30 PSI) zone while monitoring half-life decay.
           </p>
           <ul class="controls-list">
-            <li><strong>Mouse / Touch:</strong> Aim &amp; hold to fire Cryo-Beam</li>
-            <li><strong>Space:</strong> Emergency Pressure Vent (when charged)</li>
+            <li><strong>W / ↑ or + Heat:</strong> Increase chamber heat &amp; pressure</li>
+            <li><strong>S / ↓ or Vent:</strong> Release steam to cool &amp; lower pressure</li>
+            <li><strong>Mouse Click:</strong> Select a sealed tray to inspect its isotope</li>
             <li><strong>P:</strong> Pause / Resume</li>
           </ul>
-          <button id="startBtn" class="btn-primary">Initialize Chamber</button>
+          <button id="startBtn" class="btn-primary">Start Level 1</button>
         </div>
       </div>
     </main>
 
-    <footer class="hud-footer">
-      <div class="gauge-group">
-        <div class="gauge-label">
-          <span>CHAMBER TEMP</span>
-          <span id="tempText">25°C</span>
+    <section class="controls-panel">
+      <div class="gauges-col">
+        <div class="gauge-group">
+          <div class="gauge-label">
+            <span>TEMPERATURE (Target: 121–134°C)</span>
+            <span id="tempText">25°C</span>
+          </div>
+          <div class="gauge-track">
+            <div class="target-zone temp-zone"></div>
+            <div id="tempBar" class="gauge-fill temp"></div>
+          </div>
         </div>
-        <div class="gauge-track">
-          <div id="tempBar" class="gauge-fill temp"></div>
+
+        <div class="gauge-group">
+          <div class="gauge-label">
+            <span>PRESSURE (Target: 15–30 PSI)</span>
+            <span id="pressureText">0 PSI</span>
+          </div>
+          <div class="gauge-track">
+            <div class="target-zone pressure-zone"></div>
+            <div id="pressureBar" class="gauge-fill pressure"></div>
+          </div>
         </div>
       </div>
 
-      <div class="gauge-group">
-        <div class="gauge-label">
-          <span>VENT CHARGE</span>
-          <span id="ventText">0%</span>
-        </div>
-        <div class="gauge-track">
-          <div id="ventBar" class="gauge-fill vent"></div>
+      <div class="actions-col">
+        <button id="heatBtn" class="btn-control heat">+ Heat (W / ↑)</button>
+        <button id="ventBtn" class="btn-control vent">Vent Steam (S / ↓)</button>
+        <div id="eduNote" class="edu-note">
+          Tip: Hold Heat to reach 121°C, then balance with Vent!
         </div>
       </div>
-    </footer>
+    </section>
   </div>
 
   <script src="game.js"></script>

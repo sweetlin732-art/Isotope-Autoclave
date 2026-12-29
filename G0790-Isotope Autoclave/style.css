@@ -41,9 +41,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--panel-border);
-  background: rgba(15, 23, 42, 0.8);
+  background: rgba(15, 23, 42, 0.85);
 }
 
 .brand {
@@ -66,7 +66,6 @@ body {
 .brand h1 {
   font-size: 1.1rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 .stats-bar {
@@ -87,7 +86,7 @@ body {
 }
 
 .stat .value {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent-cyan);
@@ -96,7 +95,7 @@ body {
 .chamber-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 900 / 560;
+  aspect-ratio: 900 / 500;
   background: #060911;
 }
 
@@ -104,13 +103,13 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: crosshair;
+  cursor: pointer;
 }
 
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(6, 9, 17, 0.82);
+  background: rgba(6, 9, 17, 0.84);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -125,12 +124,12 @@ body {
 }
 
 .overlay-card {
-  max-width: 440px;
+  max-width: 460px;
   width: 100%;
   background: #111827;
   border: 1px solid #263244;
   border-radius: 12px;
-  padding: 28px;
+  padding: 26px;
   text-align: center;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
 }
@@ -143,15 +142,15 @@ body {
 }
 
 .overlay-card h2 {
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   margin-bottom: 10px;
 }
 
 .overlay-card .desc {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
   line-height: 1.5;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .controls-list {
@@ -161,8 +160,8 @@ body {
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   padding: 12px 14px;
-  margin-bottom: 20px;
-  font-size: 0.85rem;
+  margin-bottom: 18px;
+  font-size: 0.84rem;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
@@ -183,59 +182,127 @@ body {
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
 }
 
 .btn-primary:hover {
   filter: brightness(1.1);
-  transform: translateY(-1px);
 }
 
-.btn-primary:active {
-  transform: translateY(0);
-}
-
-.hud-footer {
+.controls-panel {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: 20px;
   padding: 14px 20px;
   border-top: 1px solid var(--panel-border);
-  background: rgba(15, 23, 42, 0.8);
+  background: rgba(15, 23, 42, 0.85);
+  align-items: center;
+}
+
+.gauges-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .gauge-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .gauge-label {
   display: flex;
   justify-content: space-between;
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
 .gauge-track {
-  height: 10px;
+  position: relative;
+  height: 12px;
   background: #0b1120;
   border: 1px solid var(--panel-border);
   border-radius: 999px;
   overflow: hidden;
 }
 
+.target-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(52, 211, 153, 0.25);
+  border-left: 1px dashed var(--accent-green);
+  border-right: 1px dashed var(--accent-green);
+  z-index: 1;
+}
+
+/* Temp: 25 to 160°C -> 121-134°C is ~71% to 81% */
+.temp-zone {
+  left: 71%;
+  width: 10%;
+}
+
+/* Pressure: 0 to 45 PSI -> 15-30 PSI is ~33% to 67% */
+.pressure-zone {
+  left: 33%;
+  width: 34%;
+}
+
 .gauge-fill {
+  position: relative;
+  z-index: 2;
   height: 100%;
   width: 0%;
-  transition: width 0.1s linear;
+  transition: width 0.08s linear;
 }
 
 .gauge-fill.temp {
-  background: linear-gradient(90deg, var(--accent-green), var(--accent-amber), var(--accent-red));
+  background: linear-gradient(90deg, #38bdf8, var(--accent-green), var(--accent-amber), var(--accent-red));
 }
 
-.gauge-fill.vent {
-  background: linear-gradient(90deg, #0ea5e9, var(--accent-cyan));
+.gauge-fill.pressure {
+  background: linear-gradient(90deg, #38bdf8, var(--accent-cyan), var(--accent-amber), var(--accent-red));
+}
+
+.actions-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-control {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-main);
+  background: #1e293b;
+  user-select: none;
+}
+
+.btn-control.heat:hover,
+.btn-control.heat.active {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.btn-control.vent:hover,
+.btn-control.vent.active {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.edu-note {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: rgba(11, 17, 32, 0.7);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--panel-border);
 }
