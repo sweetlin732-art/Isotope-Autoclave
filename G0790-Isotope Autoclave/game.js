@@ -214,11 +214,102 @@
     }
   }
 
+  function drawLabBackground(inZone, isOver) {
+    // 1. Laboratory Walls & Subtle Panel Seams
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    wallGrad.addColorStop(0, "#071021");
+    wallGrad.addColorStop(1, "#040812");
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+    ctx.lineWidth = 1;
+    for (let x = 120; x < canvas.width; x += 150) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+
+    // 2. Glowing Blue Ceiling Light Strips
+    ctx.save();
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "rgba(34, 211, 238, 0.55)";
+    ctx.fillRect(180, 12, 200, 4);
+    ctx.fillRect(520, 12, 200, 4);
+    ctx.restore();
+
+    // 3. Overhead & Side Pipes
+    ctx.fillStyle = "#162238";
+    ctx.fillRect(0, 26, canvas.width, 10);
+    ctx.fillRect(18, 36, 12, canvas.height - 76);
+    ctx.fillRect(canvas.width - 30, 36, 12, canvas.height - 76);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.strokeRect(0, 26, canvas.width, 10);
+
+    // 4. Warning Lights (Top Corners)
+    const warnColor = isOver ? "#f87171" : inZone ? "#34d399" : "#38bdf8";
+    [68, canvas.width - 68].forEach((lx) => {
+      ctx.save();
+      ctx.shadowColor = warnColor;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = warnColor;
+      ctx.beginPath();
+      ctx.arc(lx, 58, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 5. Left Scientific Equipment & Digital Display
+    ctx.fillStyle = "#0b1528";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.fillRect(52, 120, 66, 260);
+    ctx.strokeRect(52, 120, 66, 260);
+
+    // Digital Display Screen on Left Rack
+    ctx.fillStyle = "#041222";
+    ctx.fillRect(60, 134, 50, 36);
+    ctx.strokeStyle = "#22d3ee";
+    ctx.strokeRect(60, 134, 50, 36);
+    ctx.fillStyle = "#22d3ee";
+    ctx.font = "9px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("SYS:OK", 65, 149);
+    ctx.fillText("RAD:0.2", 65, 162);
+
+    // 6. Right Control Panel & Status LEDs
+    ctx.fillStyle = "#0b1528";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.fillRect(canvas.width - 118, 120, 66, 260);
+    ctx.strokeRect(canvas.width - 118, 120, 66, 260);
+
+    for (let r = 0; r < 4; r++) {
+      ctx.fillStyle = r === 0 && isOver ? "#f87171" : "#38bdf8";
+      ctx.fillRect(canvas.width - 106, 140 + r * 18, 10, 8);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(canvas.width - 90, 140 + r * 18, 28, 8);
+    }
+
+    // 7. Lab Floor Platform
+    ctx.fillStyle = "#0a1324";
+    ctx.fillRect(40, canvas.height - 42, canvas.width - 80, 42);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.beginPath();
+    ctx.moveTo(40, canvas.height - 42);
+    ctx.lineTo(canvas.width - 40, canvas.height - 42);
+    ctx.stroke();
+  }
+
   // ==========================================
   // 5. RENDER FUNCTION
   // ==========================================
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const inZone = isInSterilizationZone();
+    const isOver = state.temperature > 134 || state.pressure > 30;
+    drawLabBackground(inZone, isOver);
 
     // Autoclave chamber frame
     ctx.strokeStyle = "#1f2937";
@@ -226,8 +317,7 @@
     ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
 
     // Status banner inside chamber
-    const inZone = isInSterilizationZone();
-    ctx.fillStyle = inZone ? "#34d399" : state.temperature > 134 || state.pressure > 30 ? "#f87171" : "#9ca3af";
+    ctx.fillStyle = inZone ? "#34d399" : isOver ? "#f87171" : "#9ca3af";
     ctx.font = "bold 15px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     const statusMsg = inZone
