@@ -7,6 +7,7 @@
   const scoreEl = document.getElementById("scoreValue");
   const tempTextEl = document.getElementById("tempText");
   const tempBarEl = document.getElementById("tempBar");
+  const tempStateEl = document.getElementById("tempState");
   const pressureTextEl = document.getElementById("pressureText");
   const pressureBarEl = document.getElementById("pressureBar");
   const pressureStateEl = document.getElementById("pressureState");
@@ -128,6 +129,19 @@
     tempTextEl.textContent = `${Math.round(state.temperature)}°C`;
     const tempPct = Math.min(100, Math.max(0, ((state.temperature - 25) / 135) * 100));
     tempBarEl.style.width = `${tempPct}%`;
+
+    if (tempStateEl) {
+      if (state.temperature > 134) {
+        tempStateEl.textContent = "OVERHEATING!";
+        tempStateEl.style.color = "#f87171";
+      } else if (state.temperature >= 121) {
+        tempStateEl.textContent = "SAFE";
+        tempStateEl.style.color = "#34d399";
+      } else {
+        tempStateEl.textContent = "LOW";
+        tempStateEl.style.color = "#94a3b8";
+      }
+    }
 
     pressureTextEl.textContent = `${Math.round(state.pressure)} PSI`;
     const presPct = Math.min(100, Math.max(0, (state.pressure / 45) * 100));
