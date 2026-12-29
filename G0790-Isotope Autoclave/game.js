@@ -76,10 +76,13 @@
     state.steamParticles = [];
     state.trays = lvl.trays.map((t, i) => ({
       ...t,
-      x: 150 + i * (600 / lvl.trays.length),
-      y: 230,
-      w: 165,
-      h: 120
+      x: 165 + i * (450 / lvl.trays.length),
+      y: 225,
+      w: 130,
+      h: 115,
+      loaded: false,
+      sealed: false,
+      loadProgress: 0 // 0 = outside/unloaded, 1 = loaded inside chamber
     }));
     state.running = true;
     state.paused = false;
@@ -192,12 +195,17 @@
     let allSterilized = true;
 
     for (const tray of state.trays) {
+      // Tray loading animation
+      const targetLoad = tray.loaded ? 1 : 0;
+      tray.loadProgress += (targetLoad - tray.loadProgress) * Math.min(1, dt * 6);
+
       // Half-life exponential decay: A(t) = A0 * 0.5^(dt / halfLife)
       tray.activity *= Math.pow(0.5, dt / tray.halfLifeSim);
 
       if (tray.sterilization < 100) {
         allSterilized = false;
-        if (inZone) {
+        // Must be loaded & sealed before sterilization can progress
+        if (inZone && tray.loaded && tray.sealed && tray.loadProgress > 0.9) {
           tray.sterilization = Math.min(100, tray.sterilization + 14 * dt);
           if (tray.sterilization >= 100) {
             state.score += 250;
@@ -447,40 +455,53 @@
     }
     ctx.globalAlpha = 1;
 
-    // Draw sealed trays
+    // Draw sealed/unsealed sterilization trays
     state.trays.forEach((tray, idx) => {
       const selected = idx === state.selectedTrayIndex;
+      const drawY = tray.y + (1 - tray.loadProgress) * 32;
       ctx.save();
       ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = tray.sterilization >= 100 ? "#34d399" : selected ? "#22d3ee" : "#334155";
+      ctx.strokeStyle = tray.sterilization >= 100
+        ? "#34d399"
+        : tray.sealed
+          ? "#22d3ee"
+          : selected
+            ? "#fbbf24"
+            : "#475569";
       ctx.lineWidth = selected ? 3 : 2;
-      ctx.fillRect(tray.x, tray.y, tray.w, tray.h);
-      ctx.strokeRect(tray.x, tray.y, tray.w, tray.h);
+      ctx.fillRect(tray.x, drawY, tray.w, tray.h);
+      ctx.strokeRect(tray.x, drawY, tray.w, tray.h);
 
-      // Isotope label
+      // Objects inside the tray (3 isotope vials)
+      for (let v = 0; v < 3; v++) {
+        ctx.fillStyle = tray.color;
+        ctx.fillRect(tray.x + 22 + v * 34, drawY + 14, 18, 22);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tray.x + 22 + v * 34, drawY + 14, 18, 22);
+      }
+
+      // Isotope label & activity
       ctx.fillStyle = tray.color;
-      ctx.font = "bold 16px Segoe UI, sans-serif";
+      ctx.font = "bold 13px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(tray.isotope, tray.x + tray.w / 2, tray.y + 30);
-
-      // Half-life activity bar
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "11px Segoe UI, sans-serif";
-      ctx.fillText(`Activity: ${tray.activity.toFixed(0)}%`, tray.x + tray.w / 2, tray.y + 52);
+      ctx.fillText(tray.isotope, tray.x + tray.w / 2, drawY + 52);
 
       // Sterilization progress bar
       ctx.fillStyle = "#1e293b";
-      ctx.fillRect(tray.x + 15, tray.y + 70, tray.w - 30, 12);
+      ctx.fillRect(tray.x + 12, drawY + 64, tray.w - 24, 10);
       ctx.fillStyle = tray.sterilization >= 100 ? "#34d399" : "#22d3ee";
-      ctx.fillRect(tray.x + 15, tray.y + 70, ((tray.w - 30) * tray.sterilization) / 100, 12);
+      ctx.fillRect(tray.x + 12, drawY + 64, ((tray.w - 24) * tray.sterilization) / 100, 10);
 
-      ctx.fillStyle = "#f3f4f6";
-      ctx.font = "bold 11px Segoe UI, sans-serif";
-      ctx.fillText(
-        tray.sterilization >= 100 ? "STERILIZED" : `Sterilizing: ${Math.floor(tray.sterilization)}%`,
-        tray.x + tray.w / 2,
-        tray.y + 102
-      );
+      // Tray status indicator
+      const statusText = tray.sterilization >= 100
+        ? "STERILIZED"
+        : tray.sealed
+          ? `SEALED (${Math.floor(tray.sterilization)}%)`
+          : "UNSEALED [CLICK]";
+      ctx.fillStyle = tray.sterilization >= 100 ? "#34d399" : tray.sealed ? "#22d3ee" : "#fbbf24";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.fillText(statusText, tray.x + tray.w / 2, drawY + 94);
       ctx.restore();
     });
   }
@@ -496,15 +517,17 @@
     requestAnimationFrame(gameLoop);
   }
 
-  // Mouse tray selection
+  // Mouse tray selection, loading & sealing
   canvas.addEventListener("click", (e) => {
     if (!state.running || state.paused) return;
     const rect = canvas.getBoundingClientRect();
     const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
     const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
     state.trays.forEach((tray, idx) => {
-      if (mx >= tray.x && mx <= tray.x + tray.w && my >= tray.y && my <= tray.y + tray.h) {
+      if (mx >= tray.x && mx <= tray.x + tray.w && my >= tray.y && my <= tray.y + tray.h + 32) {
         state.selectedTrayIndex = idx;
+        tray.loaded = true;
+        tray.sealed = true;
         updateEduNote();
       }
     });
