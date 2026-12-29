@@ -36,8 +36,8 @@
     },
     {
       id: 2,
-      name: "Level 2: Dual-Isotope Cycle",
-      timeLimit: 105,
+      name: "Level 2: Advanced Autoclave Challenge",
+      timeLimit: 85,
       trays: [
         { id: 1, isotope: "I-131", halfLifeSim: 14, realHalfLife: "8.0 days", color: "#fbbf24", activity: 100, sterilization: 0 },
         { id: 2, isotope: "Cs-137", halfLifeSim: 26, realHalfLife: "30.1 years", color: "#34d399", activity: 100, sterilization: 0 },
@@ -79,7 +79,7 @@
     state.trays = lvl.trays.map((t, i) => ({
       ...t,
       x: 165 + i * (450 / lvl.trays.length),
-      y: 225,
+      y: index === 1 && i === 1 ? 195 : 225, // Staggered alignment in Level 2
       w: 130,
       h: 115,
       loaded: false,
@@ -228,6 +228,13 @@
       state.temperature = Math.max(25, state.temperature - 18 * dt);
       state.pressure = Math.max(0, state.pressure - 10 * dt);
       spawnSteam(2);
+    }
+
+    // Level 2: Changing pressure conditions, temperature drift & moving particle trails
+    if (state.levelIndex === 1) {
+      state.pressure = Math.min(45, Math.max(0, state.pressure + Math.sin(state.timeLeft * 0.9) * 2.2 * dt));
+      state.temperature = Math.min(160, Math.max(25, state.temperature + 1.8 * dt));
+      if (Math.random() < 0.25) spawnSteam(1);
     }
 
     const inZone = isInSterilizationZone();
