@@ -28,7 +28,7 @@
     {
       id: 1,
       name: "Level 1: Standard Tray Cycle",
-      timeLimit: 90,
+      timeLimit: 60,
       trays: [
         { id: 1, isotope: "Tc-99m", halfLifeSim: 18, realHalfLife: "6.0 hours", color: "#38bdf8", activity: 100, sterilization: 0 },
         { id: 2, isotope: "Co-60", halfLifeSim: 30, realHalfLife: "5.27 years", color: "#a78bfa", activity: 100, sterilization: 0 }
@@ -134,6 +134,7 @@
   function updateHUD() {
     levelEl.textContent = `${state.levelIndex + 1} / ${LEVELS.length}`;
     timerEl.textContent = `${Math.ceil(state.timeLeft)}s`;
+    timerEl.style.color = state.timeLeft <= 10 && state.running ? "#f87171" : "#22d3ee";
     scoreEl.textContent = state.score;
 
     tempTextEl.textContent = `${Math.round(state.temperature)}°C`;
