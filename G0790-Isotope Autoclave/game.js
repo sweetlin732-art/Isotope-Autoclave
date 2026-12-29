@@ -84,7 +84,10 @@
       h: 115,
       loaded: false,
       sealed: false,
-      loadProgress: 0 // 0 = outside/unloaded, 1 = loaded inside chamber
+      loadProgress: 0, // 0 = outside/unloaded, 1 = loaded inside chamber
+      initialParticles: 64,
+      remainingParticles: 64,
+      halfLifeCountdown: t.halfLifeSim
     }));
     state.running = true;
     state.paused = false;
@@ -96,7 +99,10 @@
   function updateEduNote() {
     const tray = state.trays[state.selectedTrayIndex];
     if (!tray) return;
-    eduNoteEl.textContent = `Selected: ${tray.isotope} | Real Half-Life: ${tray.realHalfLife} | Activity: ${tray.activity.toFixed(1)}%`;
+    const rem = Math.round(tray.remainingParticles);
+    const decayedPct = Math.round(((tray.initialParticles - rem) / tray.initialParticles) * 100);
+    eduNoteEl.textContent =
+      `[Game Sim] ${tray.isotope} (t½=${tray.realHalfLife}) | Particles: ${rem}/${tray.initialParticles} | Next t½: ${Math.ceil(tray.halfLifeCountdown)}s | Decayed: ${decayedPct}%`;
   }
 
   function isInSterilizationZone() {
@@ -227,8 +233,26 @@
       const targetLoad = tray.loaded ? 1 : 0;
       tray.loadProgress += (targetLoad - tray.loadProgress) * Math.min(1, dt * 6);
 
-      // Half-life exponential decay: A(t) = A0 * 0.5^(dt / halfLife)
+      // Half-life exponential decay: N(t) = N0 * 0.5^(dt / halfLife)
+      const prevRounded = Math.round(tray.remainingParticles);
       tray.activity *= Math.pow(0.5, dt / tray.halfLifeSim);
+      tray.remainingParticles = tray.initialParticles * (tray.activity / 100);
+      tray.halfLifeCountdown -= dt;
+      if (tray.halfLifeCountdown <= 0) {
+        tray.halfLifeCountdown += tray.halfLifeSim;
+      }
+
+      // Particle decay animation when particle count drops
+      if (Math.round(tray.remainingParticles) < prevRounded) {
+        state.steamParticles.push({
+          x: tray.x + tray.w / 2 + (Math.random() - 0.5) * 60,
+          y: tray.y + 30,
+          vx: (Math.random() - 0.5) * 30,
+          vy: -25 - Math.random() * 20,
+          life: 0.7,
+          size: 3
+        });
+      }
 
       if (tray.sterilization < 100) {
         allSterilized = false;
