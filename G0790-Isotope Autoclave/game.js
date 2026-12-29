@@ -214,7 +214,10 @@
     }
   }
 
-  function draw() {
+  // ==========================================
+  // 5. RENDER FUNCTION
+  // ==========================================
+  function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Autoclave chamber frame
@@ -282,12 +285,15 @@
     });
   }
 
-  function loop(timestamp) {
+  // ==========================================
+  // 6. GAME LOOP (requestAnimationFrame)
+  // ==========================================
+  function gameLoop(timestamp) {
     const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000 || 0);
     state.lastTime = timestamp;
     update(dt);
-    draw();
-    requestAnimationFrame(loop);
+    render();
+    requestAnimationFrame(gameLoop);
   }
 
   // Mouse tray selection
@@ -372,5 +378,5 @@
     });
   }
 
-  requestAnimationFrame(loop);
+  requestAnimationFrame(gameLoop);
 })();
