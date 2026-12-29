@@ -5,6 +5,8 @@
   const levelEl = document.getElementById("levelValue");
   const timerEl = document.getElementById("timerValue");
   const scoreEl = document.getElementById("scoreValue");
+  const bestEl = document.getElementById("bestValue");
+  const comboEl = document.getElementById("comboValue");
   const tempTextEl = document.getElementById("tempText");
   const tempBarEl = document.getElementById("tempBar");
   const tempStateEl = document.getElementById("tempState");
@@ -46,12 +48,17 @@
     }
   ];
 
+  const STORAGE_KEY = "g0790_isotope_autoclave_best";
+
   const state = {
     running: false,
     paused: false,
     levelIndex: 0,
-    timeLeft: 90,
+    timeLeft: 60,
     score: 0,
+    best: Number(localStorage.getItem(STORAGE_KEY) || 0),
+    combo: 1,
+    safeTickTimer: 0,
     temperature: 25, // 25°C to 160°C
     pressure: 0,     // 0 to 45 PSI
     heating: false,
@@ -87,7 +94,9 @@
       loadProgress: 0, // 0 = outside/unloaded, 1 = loaded inside chamber
       initialParticles: 64,
       remainingParticles: 64,
-      halfLifeCountdown: t.halfLifeSim
+      halfLifeCountdown: t.halfLifeSim,
+      alignmentRewarded: false,
+      sterilizedRewarded: false
     }));
     state.running = true;
     state.paused = false;
@@ -136,6 +145,12 @@
     timerEl.textContent = `${Math.ceil(state.timeLeft)}s`;
     timerEl.style.color = state.timeLeft <= 10 && state.running ? "#f87171" : "#22d3ee";
     scoreEl.textContent = state.score;
+    if (state.score > state.best) {
+      state.best = state.score;
+      localStorage.setItem(STORAGE_KEY, String(state.best));
+    }
+    if (bestEl) bestEl.textContent = state.best;
+    if (comboEl) comboEl.textContent = `${state.combo}x`;
 
     tempTextEl.textContent = `${Math.round(state.temperature)}°C`;
     const tempPct = Math.min(100, Math.max(0, ((state.temperature - 25) / 135) * 100));
@@ -238,6 +253,15 @@
     }
 
     const inZone = isInSterilizationZone();
+    if (state.temperature > 134 || state.pressure > 30) {
+      state.combo = 1; // Reset combo on unsafe conditions
+    } else if (inZone) {
+      state.safeTickTimer += dt;
+      if (state.safeTickTimer >= 1) {
+        state.safeTickTimer -= 1;
+        state.score += 10 * state.combo;
+      }
+    }
     let allSterilized = true;
 
     for (const tray of state.trays) {
@@ -271,8 +295,10 @@
         // Must be loaded & sealed before sterilization can progress
         if (inZone && tray.loaded && tray.sealed && tray.loadProgress > 0.9) {
           tray.sterilization = Math.min(100, tray.sterilization + 14 * dt);
-          if (tray.sterilization >= 100) {
-            state.score += 250;
+          if (tray.sterilization >= 100 && !tray.sterilizedRewarded) {
+            tray.sterilizedRewarded = true;
+            state.score += 250 * state.combo;
+            state.combo = Math.min(5, state.combo + 1);
           }
         }
       }
@@ -612,6 +638,11 @@
     state.trays.forEach((tray, idx) => {
       if (mx >= tray.x && mx <= tray.x + tray.w && my >= tray.y && my <= tray.y + tray.h + 32) {
         state.selectedTrayIndex = idx;
+        if (!tray.alignmentRewarded) {
+          tray.alignmentRewarded = true;
+          state.score += 50 * state.combo;
+          state.combo = Math.min(5, state.combo + 1);
+        }
         tray.loaded = true;
         tray.sealed = true;
         updateEduNote();
