@@ -20,6 +20,7 @@
   const overlayDesc = document.getElementById("overlayDesc");
   const startBtn = document.getElementById("startBtn");
   const instructionsBtn = document.getElementById("instructionsBtn");
+  const mainMenuBtn = document.getElementById("mainMenuBtn");
   const instructionsPanel = document.getElementById("instructionsPanel");
   const levelSelect = document.getElementById("levelSelect");
   const restartBtn = document.getElementById("restartBtn");
@@ -101,6 +102,7 @@
     state.running = true;
     state.paused = false;
     overlay.classList.add("hidden");
+    if (mainMenuBtn) mainMenuBtn.classList.add("hidden");
     updateEduNote();
     updateHUD();
   }
@@ -195,22 +197,24 @@
     updateHUD();
 
     if (state.levelIndex + 1 < LEVELS.length) {
-      overlayTitle.textContent = `Level ${state.levelIndex + 1} Complete!`;
-      overlayDesc.textContent = `All sealed trays sterilized! Time bonus: +${timeBonus} pts. Ready for Level 2?`;
+      overlayTitle.textContent = `Victory — Level ${state.levelIndex + 1} Complete!`;
+      overlayDesc.textContent = `All sealed trays sterilized safely! Time bonus: +${timeBonus} pts. Score: ${state.score}.`;
       startBtn.textContent = "Start Level 2";
     } else {
-      overlayTitle.textContent = "All Cycles Complete!";
-      overlayDesc.textContent = `Excellent chamber management! Final Score: ${state.score}.`;
+      overlayTitle.textContent = "Victory — All Cycles Complete!";
+      overlayDesc.textContent = `Outstanding laboratory control! Final Score: ${state.score} | Best: ${state.best}.`;
       startBtn.textContent = "Play Again";
     }
+    if (mainMenuBtn) mainMenuBtn.classList.remove("hidden");
     overlay.classList.remove("hidden");
   }
 
-  function failLevel() {
+  function failLevel(reason = "The cycle timer ran out before all trays were sterilized.") {
     state.running = false;
-    overlayTitle.textContent = "Time Expired";
-    overlayDesc.textContent = `The cycle timer ran out before all trays were sterilized. Final Score: ${state.score}.`;
-    startBtn.textContent = "Retry Level";
+    overlayTitle.textContent = "Cycle Failed";
+    overlayDesc.textContent = `${reason} Final Score: ${state.score}.`;
+    startBtn.textContent = "Try Again";
+    if (mainMenuBtn) mainMenuBtn.classList.remove("hidden");
     overlay.classList.remove("hidden");
   }
 
@@ -225,7 +229,19 @@
     if (state.timeLeft <= 0) {
       state.timeLeft = 0;
       updateHUD();
-      failLevel();
+      failLevel("Time expired before all trays were sterilized.");
+      return;
+    }
+
+    // Critical unsafe pressure or temperature failure
+    if (state.pressure >= 42) {
+      updateHUD();
+      failLevel("Critical overpressure (> 42 PSI) triggered emergency shutdown.");
+      return;
+    }
+    if (state.temperature >= 150) {
+      updateHUD();
+      failLevel("Critical overheat (> 150°C) triggered emergency shutdown.");
       return;
     }
 
@@ -697,14 +713,28 @@
       overlay.classList.add("hidden");
     } else if (startBtn.textContent === "Start Level 2") {
       loadLevel(1);
-    } else if (startBtn.textContent === "Retry Level") {
+    } else if (startBtn.textContent === "Try Again") {
       loadLevel(state.levelIndex);
     } else {
       state.score = 0;
+      state.combo = 1;
       const chosenLevel = Number(levelSelect ? levelSelect.value : 0);
       loadLevel(chosenLevel);
     }
   });
+
+  if (mainMenuBtn) {
+    mainMenuBtn.addEventListener("click", () => {
+      state.running = false;
+      state.paused = false;
+      overlayTitle.textContent = "Isotope Autoclave";
+      overlayDesc.textContent =
+        "Sterilize sealed isotope trays by keeping the autoclave in the target Temperature (121–134°C) and Pressure (15–30 PSI) zone while monitoring half-life decay.";
+      startBtn.textContent = "Start Game";
+      mainMenuBtn.classList.add("hidden");
+      overlay.classList.remove("hidden");
+    });
+  }
 
   if (instructionsBtn && instructionsPanel) {
     instructionsBtn.addEventListener("click", () => {
