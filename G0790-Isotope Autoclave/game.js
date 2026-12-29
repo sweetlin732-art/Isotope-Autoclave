@@ -23,6 +23,7 @@
   const mainMenuBtn = document.getElementById("mainMenuBtn");
   const instructionsPanel = document.getElementById("instructionsPanel");
   const levelSelect = document.getElementById("levelSelect");
+  const muteBtn = document.getElementById("muteBtn");
   const restartBtn = document.getElementById("restartBtn");
   const heatBtn = document.getElementById("heatBtn");
   const ventBtn = document.getElementById("ventBtn");
@@ -48,6 +49,53 @@
       ]
     }
   ];
+
+  // ==========================================
+  // PROCEDURAL WEB AUDIO (No External Assets)
+  // ==========================================
+  let audioCtx = null;
+  let muted = false;
+  let lastWarnSound = 0;
+
+  function playTone(freq, duration = 0.08, type = "sine", vol = 0.08) {
+    if (muted) return;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playClick() { playTone(680, 0.05, "triangle", 0.07); }
+  function playMachinePulse() { playTone(140, 0.08, "sawtooth", 0.025); }
+  function playWarning() {
+    const now = performance.now();
+    if (now - lastWarnSound > 900) {
+      lastWarnSound = now;
+      playTone(880, 0.12, "square", 0.05);
+    }
+  }
+  function playSuccess() {
+    playTone(523.25, 0.12, "sine", 0.08);
+    setTimeout(() => playTone(659.25, 0.12, "sine", 0.08), 110);
+    setTimeout(() => playTone(783.99, 0.22, "sine", 0.09), 220);
+  }
+  function playFailure() {
+    playTone(330, 0.16, "sawtooth", 0.07);
+    setTimeout(() => playTone(220, 0.28, "sawtooth", 0.07), 160);
+  }
 
   const STORAGE_KEY = "g0790_isotope_autoclave_best";
 
@@ -192,6 +240,7 @@
   function completeLevel() {
     state.running = false;
     state.doorOpen = true;
+    playSuccess();
     const timeBonus = Math.round(state.timeLeft * 10);
     state.score += timeBonus;
     updateHUD();
@@ -211,6 +260,7 @@
 
   function failLevel(reason = "The cycle timer ran out before all trays were sterilized.") {
     state.running = false;
+    playFailure();
     overlayTitle.textContent = "Cycle Failed";
     overlayDesc.textContent = `${reason} Final Score: ${state.score}.`;
     startBtn.textContent = "Try Again";
@@ -250,6 +300,7 @@
       state.temperature = Math.min(160, state.temperature + 26 * dt);
       state.pressure = Math.min(45, state.pressure + 7.5 * dt);
       spawnSteam(1);
+      if (Math.random() < 0.15) playMachinePulse();
     } else {
       state.temperature = Math.max(25, state.temperature - 5 * dt);
       state.pressure = Math.max(0, state.pressure - 1.5 * dt);
@@ -271,6 +322,9 @@
     const inZone = isInSterilizationZone();
     if (state.temperature > 134 || state.pressure > 30) {
       state.combo = 1; // Reset combo on unsafe conditions
+      playWarning();
+    } else if (state.timeLeft <= 10) {
+      playWarning();
     } else if (inZone) {
       state.safeTickTimer += dt;
       if (state.safeTickTimer >= 1) {
@@ -708,6 +762,7 @@
   });
 
   startBtn.addEventListener("click", () => {
+    playClick();
     if (state.running && state.paused) {
       state.paused = false;
       overlay.classList.add("hidden");
@@ -742,8 +797,17 @@
     });
   }
 
+  if (muteBtn) {
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? "Sound: OFF" : "Sound: ON";
+      if (!muted) playClick();
+    });
+  }
+
   if (restartBtn) {
     restartBtn.addEventListener("click", () => {
+      playClick();
       loadLevel(state.levelIndex);
     });
   }
