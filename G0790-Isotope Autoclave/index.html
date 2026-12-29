@@ -87,7 +87,7 @@
 
         <div class="gauge-group">
           <div class="gauge-label">
-            <span>PRESSURE (Target: 15–30 PSI)</span>
+            <span>PRESSURE (Target: 15–30 PSI) <strong id="pressureState" class="state-badge">LOW</strong></span>
             <span id="pressureText">0 PSI</span>
           </div>
           <div class="gauge-track">
@@ -98,8 +98,8 @@
       </div>
 
       <div class="actions-col">
-        <button id="heatBtn" class="btn-control heat" type="button">+ Heat (W / ↑)</button>
-        <button id="ventBtn" class="btn-control vent" type="button">Vent Steam (S / ↓)</button>
+        <button id="heatBtn" class="btn-control heat" type="button">+ Pressure / Heat (W / ↑)</button>
+        <button id="ventBtn" class="btn-control vent" type="button">- Pressure / Vent (S / ↓)</button>
         <div id="eduNote" class="edu-note">
           Tip: Hold Heat to reach 121°C, then balance with Vent!
         </div>

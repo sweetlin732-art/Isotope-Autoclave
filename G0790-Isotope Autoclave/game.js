@@ -9,6 +9,7 @@
   const tempBarEl = document.getElementById("tempBar");
   const pressureTextEl = document.getElementById("pressureText");
   const pressureBarEl = document.getElementById("pressureBar");
+  const pressureStateEl = document.getElementById("pressureState");
   const eduNoteEl = document.getElementById("eduNote");
 
   const overlay = document.getElementById("overlay");
@@ -131,6 +132,19 @@
     pressureTextEl.textContent = `${Math.round(state.pressure)} PSI`;
     const presPct = Math.min(100, Math.max(0, (state.pressure / 45) * 100));
     pressureBarEl.style.width = `${presPct}%`;
+
+    if (pressureStateEl) {
+      if (state.pressure > 30) {
+        pressureStateEl.textContent = "UNSAFE HIGH";
+        pressureStateEl.style.color = "#f87171";
+      } else if (state.pressure >= 15) {
+        pressureStateEl.textContent = "SAFE";
+        pressureStateEl.style.color = "#34d399";
+      } else {
+        pressureStateEl.textContent = "LOW";
+        pressureStateEl.style.color = "#94a3b8";
+      }
+    }
   }
 
   function completeLevel() {
