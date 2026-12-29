@@ -27,7 +27,7 @@
   const LEVELS = [
     {
       id: 1,
-      name: "Level 1: Standard Tray Cycle",
+      name: "Level 1: Basic Autoclave Alignment",
       timeLimit: 60,
       trays: [
         { id: 1, isotope: "Tc-99m", halfLifeSim: 18, realHalfLife: "6.0 hours", color: "#38bdf8", activity: 100, sterilization: 0 },
@@ -491,15 +491,24 @@
     drawLabBackground(inZone, isOver);
     drawAutoclaveMachine(inZone, isOver);
 
-    // Status banner inside chamber
-    ctx.fillStyle = inZone ? "#34d399" : isOver ? "#f87171" : "#9ca3af";
-    ctx.font = "bold 15px Segoe UI, sans-serif";
+    // Step-by-step beginner-friendly feedback banner
+    const allSealed = state.trays.every((t) => t.loaded && t.sealed);
+    ctx.fillStyle = !allSealed
+      ? "#fbbf24"
+      : inZone
+        ? "#34d399"
+        : isOver
+          ? "#f87171"
+          : "#38bdf8";
+    ctx.font = "bold 14px Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    const statusMsg = inZone
-      ? "STERILIZATION ZONE ACTIVE — STERILIZING SEALED TRAYS"
-      : state.temperature > 134 || state.pressure > 30
-        ? "OVERHEAT / OVERPRESSURE — VENT STEAM!"
-        : "HEATING REQUIRED — REACH 121–134°C & 15–30 PSI";
+    const statusMsg = !allSealed
+      ? "STEP 1: CLICK EACH TRAY TO LOAD & SEAL IT"
+      : isOver
+        ? "WARNING: OVERHEAT / OVERPRESSURE — VENT STEAM!"
+        : inZone
+          ? "STEP 3: MAINTAIN SAFE RANGE — STERILIZING TRAYS..."
+          : "STEP 2: HOLD + PRESSURE / HEAT TO REACH 121–134°C & 15–30 PSI";
     ctx.fillText(statusMsg, canvas.width / 2, 82);
 
     // Glowing particles with smooth velocity trails
