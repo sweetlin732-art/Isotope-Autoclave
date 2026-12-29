@@ -47,6 +47,17 @@
         { id: 2, isotope: "Cs-137", halfLifeSim: 26, realHalfLife: "30.1 years", color: "#34d399", activity: 100, sterilization: 0 },
         { id: 3, isotope: "Tc-99m", halfLifeSim: 18, realHalfLife: "6.0 hours", color: "#38bdf8", activity: 100, sterilization: 0 }
       ]
+    },
+    {
+      id: 3,
+      name: "Level 3: Critical Isotope Containment",
+      timeLimit: 75,
+      trays: [
+        { id: 1, isotope: "Pu-239", halfLifeSim: 12, realHalfLife: "24,110 years", color: "#f87171", activity: 100, sterilization: 0 },
+        { id: 2, isotope: "I-131", halfLifeSim: 14, realHalfLife: "8.0 days", color: "#fbbf24", activity: 100, sterilization: 0 },
+        { id: 3, isotope: "Cs-137", halfLifeSim: 20, realHalfLife: "30.1 years", color: "#34d399", activity: 100, sterilization: 0 },
+        { id: 4, isotope: "Co-60", halfLifeSim: 24, realHalfLife: "5.27 years", color: "#a78bfa", activity: 100, sterilization: 0 }
+      ]
     }
   ];
 
@@ -134,9 +145,9 @@
     state.steamParticles = [];
     state.trays = lvl.trays.map((t, i) => ({
       ...t,
-      x: 165 + i * (450 / lvl.trays.length),
-      y: index === 1 && i === 1 ? 195 : 225, // Staggered alignment in Level 2
-      w: 130,
+      x: 158 + i * (460 / lvl.trays.length),
+      y: index >= 1 && i % 2 === 1 ? 195 : 225, // Staggered alignment in Levels 2 & 3
+      w: lvl.trays.length === 4 ? 105 : 130,
       h: 115,
       loaded: false,
       sealed: false,
@@ -246,9 +257,10 @@
     updateHUD();
 
     if (state.levelIndex + 1 < LEVELS.length) {
+      const nextNum = state.levelIndex + 2;
       overlayTitle.textContent = `Victory — Level ${state.levelIndex + 1} Complete!`;
       overlayDesc.textContent = `All sealed trays sterilized safely! Time bonus: +${timeBonus} pts. Score: ${state.score}.`;
-      startBtn.textContent = "Start Level 2";
+      startBtn.textContent = `Start Level ${nextNum}`;
     } else {
       overlayTitle.textContent = "Victory — All Cycles Complete!";
       overlayDesc.textContent = `Outstanding laboratory control! Final Score: ${state.score} | Best: ${state.best}.`;
@@ -312,11 +324,12 @@
       spawnSteam(2);
     }
 
-    // Level 2: Changing pressure conditions, temperature drift & moving particle trails
-    if (state.levelIndex === 1) {
-      state.pressure = Math.min(45, Math.max(0, state.pressure + Math.sin(state.timeLeft * 0.9) * 2.2 * dt));
-      state.temperature = Math.min(160, Math.max(25, state.temperature + 1.8 * dt));
-      if (Math.random() < 0.25) spawnSteam(1);
+    // Level 2 & 3: Changing pressure conditions, temperature drift & moving particle trails
+    if (state.levelIndex >= 1) {
+      const intensity = state.levelIndex === 2 ? 1.6 : 1.0;
+      state.pressure = Math.min(45, Math.max(0, state.pressure + Math.sin(state.timeLeft * 0.9 * intensity) * 2.2 * intensity * dt));
+      state.temperature = Math.min(160, Math.max(25, state.temperature + 1.8 * intensity * dt));
+      if (Math.random() < 0.25 * intensity) spawnSteam(1);
     }
 
     const inZone = isInSterilizationZone();
@@ -766,8 +779,8 @@
     if (state.running && state.paused) {
       state.paused = false;
       overlay.classList.add("hidden");
-    } else if (startBtn.textContent === "Start Level 2") {
-      loadLevel(1);
+    } else if (startBtn.textContent.startsWith("Start Level ")) {
+      loadLevel(state.levelIndex + 1);
     } else if (startBtn.textContent === "Try Again") {
       loadLevel(state.levelIndex);
     } else {
